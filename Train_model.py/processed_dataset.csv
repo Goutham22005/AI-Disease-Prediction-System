@@ -1,0 +1,216 @@
+Disease,Symptom_1,Symptom_2,Symptom_3,Symptom_4,Symptom_5,Symptom_6,Symptom_7,Symptom_8,Symptom_9,Symptom_10,Symptom_11,Symptom_12,Unnamed: 13,num_symptoms
+dengue,1,1,1,1,1,0,0,0,0,0,0,0,0,1
+Roseola,1,1,1,1,1,1,1,0,0,0,0,0,0,1
+Norovirus Infection,1,1,1,1,1,1,1,1,1,1,1,0,0,1
+Shigellosis (Bacillary Dysentery),1,1,1,1,1,1,1,1,1,1,1,1,1,1
+Mumps,1,1,1,1,1,1,1,1,1,0,0,0,0,1
+Strep Throat,1,1,1,1,1,1,0,0,0,0,0,0,0,1
+"Hand, Foot, and Mouth Disease",1,1,1,1,1,1,1,1,1,1,1,0,0,1
+Pertussis (Whooping Cough),1,1,1,1,1,1,1,1,1,1,0,0,0,1
+Scarlet Fever,1,1,1,1,1,1,1,1,1,0,0,0,0,1
+Common Cold,1,1,1,1,1,1,0,0,0,0,0,0,0,1
+Measles,1,1,1,1,0,0,0,0,0,0,0,0,0,1
+Thrush (Oral Candidiasis),1,1,1,1,1,0,0,0,0,0,0,0,0,1
+Fifth Disease (Erythema Infectiosum),1,1,1,1,1,1,1,1,1,0,0,0,0,1
+Rubella,1,1,1,1,1,0,0,0,0,0,0,0,0,1
+Head Lice Infestation,1,1,1,1,1,0,0,0,0,0,0,0,0,1
+Conjunctivitis (Pink Eye),1,1,1,1,1,1,1,1,1,0,0,0,0,1
+Impetigo,1,1,1,1,1,1,1,0,0,0,0,0,0,1
+COVID-19,1,1,1,1,1,1,1,1,1,1,1,0,0,0
+Influenza,1,1,1,1,1,1,1,1,0,0,0,0,0,0
+HIV/AIDS,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Tuberculosis,1,1,1,1,1,1,1,1,0,0,0,0,0,0
+Malaria,1,1,1,1,1,1,1,1,1,0,0,0,0,0
+Cholera,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Dengue Fever,1,1,1,1,1,1,1,1,0,0,0,0,0,0
+Zika Virus,1,1,1,1,1,1,1,1,0,0,0,0,0,0
+Ebola Virus Disease,1,1,1,1,1,1,1,1,1,1,0,0,0,0
+Measles,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+Mumps,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Rubella,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+Chickenpox,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+Smallpox,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Polio,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Tetanus,1,0,1,1,1,0,0,0,0,0,0,0,0,0
+Diphtheria,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pertussis (Whooping Cough),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hepatitis A,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hepatitis B,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hepatitis C,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Syphilis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Gonorrhea,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Chlamydia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Lyme Disease,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Rabies,1,1,1,1,1,1,1,1,0,0,0,0,0,0
+Yellow Fever,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Typhoid Fever,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Pneumonia,1,1,1,1,1,1,1,0,0,0,0,0,0,0
+Meningitis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Coronary Artery Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Myocardial Infarction (Heart Attack),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Stroke,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hypertension (High Blood Pressure),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Heart Failure,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Arrhythmia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Atherosclerosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Peripheral Artery Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Aortic Aneurysm,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cardiomyopathy,1,1,1,1,0,0,0,0,0,0,0,0,0,0
+Congenital Heart Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Rheumatic Heart Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Deep Vein Thrombosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pulmonary Embolism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Valvular Heart Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Angina,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Bradycardia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Tachycardia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Atrial Fibrillation,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Endocarditis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Lung Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Breast Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Prostate Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Colorectal Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Melanoma (Skin Cancer),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Leukemia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Lymphoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pancreatic Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Ovarian Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cervical Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Stomach Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Liver Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Brain Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Kidney Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Bladder Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Thyroid Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Esophageal Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Uterine Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Testicular Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Multiple Myeloma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Sarcoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Oral Cancer,1,1,1,1,0,0,0,0,0,0,0,0,0,0
+Throat Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Gallbladder Cancer,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hodgkin's Lymphoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Non-Hodgkin's Lymphoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Basal Cell Carcinoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Squamous Cell Carcinoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Glioblastoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Rheumatoid Arthritis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Lupus (Systemic Lupus Erythematosus),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Multiple Sclerosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Type 1 Diabetes,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Psoriasis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Celiac Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Crohn's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Ulcerative Colitis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hashimoto's Thyroiditis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Graves' Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+SjÃ¶gren's Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Scleroderma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Myasthenia Gravis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Alopecia Areata,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Vitiligo,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Alzheimer's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Parkinson's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Epilepsy,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Migraine,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Amyotrophic Lateral Sclerosis (ALS),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Huntington's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cerebral Palsy,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Muscular Dystrophy,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Tourette Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Narcolepsy,1,1,1,1,0,0,0,0,0,0,0,0,0,0
+Restless Legs Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Bell's Palsy,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Guillain-BarrÃ© Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Trigeminal Neuralgia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Sciatica,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Carpal Tunnel Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Vertigo,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Dementia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Encephalitis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Creutzfeldt-Jakob Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Chronic Fatigue Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Fibromyalgia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Concussion,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Traumatic Brain Injury,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Type 2 Diabetes,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hypothyroidism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hyperthyroidism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cushing's Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Addison's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Polycystic Ovary Syndrome (PCOS),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Acromegaly,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Gigantism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Dwarfism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Diabetes Insipidus,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Goiter,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Osteoporosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hyperparathyroidism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hypoparathyroidism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Adrenal Insufficiency,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Asthma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Chronic Obstructive Pulmonary Disease (COPD),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Bronchitis,1,1,1,1,0,0,0,0,0,0,0,0,0,0
+Emphysema,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pulmonary Fibrosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Sarcoidosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Sleep Apnea,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Sinusitis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pleurisy,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Asbestosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Silicosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Legionnaires' Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Acute Respiratory Distress Syndrome (ARDS),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pneumothorax,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Pulmonary Hypertension,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Down Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cystic Fibrosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Sickle Cell Anemia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Hemophilia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Duchenne Muscular Dystrophy,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Tay-Sachs Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Phenylketonuria (PKU),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Turner Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Klinefelter Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Marfan Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Fragile X Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Edwards Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Patau Syndrome,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Thalassemia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+G6PD Deficiency,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Albinism,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Neurofibromatosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Gaucher's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Wilson's Disease,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Progeria,1,1,1,1,0,0,0,0,0,0,0,0,0,0
+Major Depressive Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Bipolar Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Schizophrenia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Generalized Anxiety Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Panic Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Obsessive-Compulsive Disorder (OCD),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Post-Traumatic Stress Disorder (PTSD),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Social Anxiety Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Phobias,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Anorexia Nervosa,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Bulimia Nervosa,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Borderline Personality Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Attention-Deficit/Hyperactivity Disorder (ADHD),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Autism Spectrum Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Dyslexia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Insomnia,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Substance Use Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Oppositional Defiant Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Conduct Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Body Dysmorphic Disorder,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Kidney Stones,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Gout,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cirrhosis,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Gallstones,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Glaucoma,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Cataracts,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Macular Degeneration,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Eczema (Atopic Dermatitis),1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Acne,1,1,1,1,1,0,0,0,0,0,0,0,0,0
+Irritable Bowel Syndrome (IBS),1,1,1,1,1,0,0,0,0,0,0,0,0,0

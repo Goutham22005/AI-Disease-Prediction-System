@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Disease Prediction – PredictoAI</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --page-bg: #0f0f10;
+      --surface: #ffffff;
+      --surface-soft: #f7f7f8;
+      --accent: #000000;
+      --accent-soft: #f0f0f0;
+      --text-main: #111111;
+      --text-muted: #777777;
+      --border-subtle: #e5e5e7;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: var(--page-bg);
+      display: flex;
+      justify-content: center;
+      padding: 32px 12px;
+      color: var(--text-main);
+    }
+
+    .page {
+      background: var(--surface);
+      width: 100%;
+      max-width: 1040px;
+      min-height: 100vh;
+      border-radius: 8px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+      padding: 32px 48px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-pills {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-pill {
+      border-radius: 999px;
+      border: 1px solid #d4d4d4;
+      padding: 6px 14px;
+      background: #f4f4f4;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: #e4e4e4;
+      transform: translateY(-1px);
+    }
+
+    .nav-pill.active {
+      background: #111111;
+      color: #ffffff;
+      border-color: #111111;
+    }
+
+    .hero-card {
+      border-radius: 32px;
+      border: 1px solid var(--border-subtle);
+      padding: 64px 32px;
+      text-align: center;
+      background: linear-gradient(to bottom, #ffffff, #fbfbfb);
+    }
+
+    .hero-eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
+      font-weight: 500;
+      color: #8a8a8a;
+      max-width: 520px;
+      margin: 0 auto 26px;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      border: none;
+      background: #000000;
+      color: #ffffff;
+      font-size: 13px;
+      padding: 10px 22px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+      gap: 56px;
+      align-items: center;
+    }
+
+    .feature-row.reverse {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    }
+
+    .feature-text-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-text-body {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      max-width: 320px;
+    }
+
+    .feature-media {
+      background: var(--surface-soft);
+      border-radius: 32px;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .feature-media-inner {
+      width: 120px;
+      height: 120px;
+      border-radius: 24px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+    }
+
+    .feature-media-inner img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .how-it-works {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 520px;
+    }
+
+    .how-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .how-body {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.8;
+    }
+
+    .testimonial {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .testimonial-quote {
+      font-size: 22px;
+      font-weight: 700;
+      max-width: 540px;
+      margin: 0 auto 16px;
+    }
+
+    .testimonial-quote span {
+      font-size: 24px;
+    }
+
+    .testimonial-name-wrapper {
+      max-width: 340px;
+      margin: 0 auto;
+      border-bottom: 2px solid #1e90ff;
+    }
+
+    .testimonial-name {
+      font-size: 12px;
+      padding: 4px 0 6px;
+      color: #555;
+    }
+
+    .divider {
+      margin: 40px 0 24px;
+      border: none;
+      border-top: 1px solid #eeeeee;
+    }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .footer-logo {
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .footer-columns {
+      display: flex;
+      gap: 60px;
+    }
+
+    .footer-col-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .footer-link {
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 900px) {
+      .page {
+        padding: 24px 20px 32px;
+      }
+
+      .feature-row,
+      .feature-row.reverse {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 28px;
+      }
+
+      .feature-row.reverse .feature-media {
+        order: -1;
+      }
+
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .footer-columns {
+        gap: 40px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hero-card {
+        padding: 48px 20px;
+      }
+
+      .hero-title {
+        font-size: 26px;
+      }
+
+      .hero-subtitle {
+        font-size: 16px;
+      }
+
+      .testimonial-quote {
+        font-size: 18px;
+      }
+
+      .feature-media {
+        min-height: 220px;
+      }
+
+      .feature-media-inner {
+        width: 110px;
+        height: 110px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="logo">PredictoAI®</div>
+      <nav class="nav-pills">
+        <button class="nav-pill active">Features</button>
+        <button class="nav-pill">How it works</button>
+        <button class="nav-pill">Testimonials</button>
+      </nav>
+    </header>
+
+    <!-- HERO CARD -->
+    <section class="hero-card">
+      <div class="hero-eyebrow">AI Disease Prediction</div>
+      <h1 class="hero-title">AI Disease Prediction.</h1>
+      <p class="hero-subtitle">
+        Accurate, fast diagnosis powered by artificial intelligence.
+      </p>
+
+      <!-- 🌟 UPDATED BUTTON -->
+      <a href="prediction.html" class="btn-primary">Get Started</a>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main>
+      <section class="feature-row">
+        <div class="feature-text">
+          <h2 class="feature-text-title">Accurate Predictions.</h2>
+          <p class="feature-text-body">
+            Utilizes deep learning to analyze health data and predict disease risk
+            efficiently, helping clinicians make confident, data-driven decisions.
+          </p>
+        </div>
+        <div class="feature-media">
+          <div class="feature-media-inner">
+            <img src="image1.png" alt="Analytics dashboard icon" />
+          </div>
+        </div>
+      </section>
+
+      <section class="feature-row reverse">
+        <div class="feature-media">
+          <div class="feature-media-inner">
+            <img src="image2.png" alt="Data processing funnel icon" />
+          </div>
+        </div>
+        <div class="feature-text">
+          <h2 class="feature-text-title">User-Friendly Interface.</h2>
+          <p class="feature-text-body">
+            Simple, intuitive dashboard for both medical professionals and patients
+            alike, making complex results easy to understand at a glance.
+          </p>
+        </div>
+      </section>
+
+      <section class="feature-row">
+        <div class="feature-text">
+          <h2 class="feature-text-title">Trusted &amp; Secure.</h2>
+          <p class="feature-text-body">
+            Your health data is handled with strict privacy and security protocols,
+            ensuring compliance with healthcare regulations.
+          </p>
+        </div>
+        <div class="feature-media">
+          <div class="feature-media-inner">
+            <img src="image3.png" alt="Automated workflow icon" />
+          </div>
+        </div>
+      </section>
+
+      <section class="how-it-works">
+        <h3 class="how-title">How it works</h3>
+        <p class="how-body">
+          Upload your medical data securely to our platform. Our advanced AI models
+          process and analyze your data instantly.
+        </p>
+        <p class="how-body">
+          Receive a detailed report with predicted health risks and next steps,
+          helping you make informed healthcare decisions faster.
+        </p>
+      </section>
+
+      <section class="testimonial">
+        <p class="testimonial-quote">
+          <span>“</span>PredictoAI gave me early insights into my health risks—
+          empowering me to take action.<span>”</span>
+        </p>
+        <div class="testimonial-name-wrapper">
+          <p class="testimonial-name">S. Patel</p>
+        </div>
+      </section>
+
+      <hr class="divider" />
+
+      <footer>
+        <div>
+          <div class="footer-logo">PDA</div>
+        </div>
+
+        <div class="footer-columns">
+          <div>
+            <div class="footer-col-title">Platform</div>
+            <div class="footer-link">Home</div>
+            <div class="footer-link">Features</div>
+            <div class="footer-link">Contact</div>
+          </div>
+          <div>
+            <div class="footer-col-title">Resources</div>
+            <div class="footer-link">FAQ</div>
+            <div class="footer-link">Blog</div>
+            <div class="footer-link">Privacy Policy</div>
+          </div>
+          <div>
+            <div class="footer-col-title">Company</div>
+            <div class="footer-link">About</div>
+            <div class="footer-link">Terms</div>
+            <div class="footer-link">Careers</div>
+          </div>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+Disease,Symptom_1,Symptom_2,Symptom_3,Symptom_4,Symptom_5,Symptom_6,Symptom_7,Symptom_8,Symptom_9,Symptom_10,Symptom_11,Symptom_12,Unnamed: 13,num_symptoms
+dengue,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,5
+Roseola,High fever,Runny nose,Irritability,Headache,Cough,Rashes,Chills,,,,,,,7
+Norovirus Infection,Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,Dehydration,Chills,Sweating,Rashes,General discomfort,Fever,,,11
+Shigellosis (Bacillary Dysentery),Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,Bloody stools,Stomach cramps,Headache,Fatigue,Dehydration,Loss of appetite,Rashes,Chills,12
+Mumps,Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,Loss of appetite,Testicle pain and tenderness,Headache,Tiredness,,,,,9
+Strep Throat,Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,Loss of appetite,,,,,,,,6
+"Hand, Foot, and Mouth Disease",Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,Red spots,Blisters,Cough,Headache,Mild fever,Difficulty swallowing,,,11
+Pertussis (Whooping Cough),Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,Low-grade fever,Runny nose,Severe coughing fits,Vomiting after coughing,Fatigue,,,,10
+Scarlet Fever,Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),Sore and red throat with patches,Difficulty swallowing,Nausea or vomiting,Headache and body aches,,,,,9
+Common Cold,Watering eyes,Sore throat,Headache,Mild fatigue,Chills,Watery discharge from nose that thickens and turns yellow or green,,,,,,,,6
+Measles,High fever,Red eyes,Cough,Small white spots inside the cheeks,,,,,,,,,,4
+Thrush (Oral Candidiasis),Slight bleeding if spots are scraped,Soreness or burning in the mouth,"Dry, cracked skin at mouth corners",Bad taste in the mouth,"Redness, irritation, and pain under dentures (denture stomatitis)",,,,,,,,,5
+Fifth Disease (Erythema Infectiosum),Fatigue,Sore throat,Runny or stuffy nose,Mild fever,Headache,Swollen joints,Fever,Diarrhea,Vomiting,,,,,9
+Rubella,Rash,Cough,Headache,Joint pain,Generally feeling unwell (malaise),,,,,,,,,5
+Head Lice Infestation,Itching,#SPILL!,Infection from scratched skin,Visible lice on the scalp,Trouble sleeping,,,,,,,,,5
+Conjunctivitis (Pink Eye),Redness in the white of the eye (sclera) or inner eyelid,"Eye discharge (yellowish, greenish, or white; may cause crusting)",Sensation of a foreign object in the eye,Dry or watery eyes (epiphora),Itchy or irritated eyes,Burning sensation in the eyes,Light sensitivity (photophobia),Swollen eyelids (blepharitis),Mild eye pain or discomfort,,,,,9
+Impetigo,Discolored sores,Blisters,Pain,Redness,Swelling,Clustered sores,Discolored marks,,,,,,,7
+COVID-19,Fever or chills,Cough,Shortness of breath,Sore throat,Congestion or runny nose,New loss of taste or smell,Fatigue,Muscle or body aches,Headache,Nausea or vomiting,Diarrhea,,,0
+Influenza,Fever or feeling feverish/chills,Cough,Sore throat,Runny or stuffy nose,Muscle or body aches,Headache,Fatigue,Vomiting and diarrhea (more common in children),,,,,,0
+HIV/AIDS,"Flu-like symptoms (fever, sore throat)",Swollen lymph nodes,Rash,Fatigue,Weight loss,Night sweats,Recurrent infections,,,,,,,0
+Tuberculosis,Persistent cough (≥3 weeks),Chest pain,Coughing up blood or sputum,Fever,Night sweats,Weight loss,Loss of appetite,Fatigue,,,,,,0
+Malaria,Fever,Chills,Headache,Nausea and vomiting,Diarrhea,Muscle or joint pain,Fatigue,Sweating,Anemia (in severe cases),,,,,0
+Cholera,Watery diarrhea (rice-water stools),Vomiting,Leg cramps,Rapid dehydration,Dry mouth,Low urine output,Restlessness/irritability,,,,,,,0
+Dengue Fever,High fever,Severe headache,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,Rash,Bleeding or easy bruising,Abdominal pain (warning sign),,,,,,0
+Zika Virus,Fever,Rash,Headache,Joint pain,Conjunctivitis (red eyes),Muscle pain,Malaise,Low-grade fever,,,,,,0
+Ebola Virus Disease,Sudden fever,Fatigue,Muscle pain,Headache,Sore throat,Vomiting,Diarrhea,Abdominal pain,Rash,Bleeding (internal and external),,,,0
+Measles,High fever,Cough,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),Rash that spreads from face to body,,,,,,,,0
+Mumps,Fever,Headache,Muscle aches,Tiredness,Loss of appetite,"Swollen, painful salivary glands (jaw/cheek)",Pain while chewing or swallowing,,,,,,,0
+Rubella,Low-grade fever,Sore throat,Rash starting on the face,Swollen lymph nodes,Headache,Pink eye (conjunctivitis),,,,,,,,0
+Chickenpox,Itchy blister-like rash,Fever,Malaise,Loss of appetite,Headache,"Lesions in different stages (papules, vesicles, crusts)",,,,,,,,0
+Smallpox,High fever,Malaise,Headache,Backache,"Rash (firm, deep-seated vesicles/pustules)",Lesions at same stage of development,Scarring,,,,,,,0
+Polio,Often asymptomatic,"Flu-like symptoms (fever, sore throat)",Nausea,Headache,Muscle weakness or paralysis (rare),,,,,,,,,0
+Tetanus,Redness in the white of the eye (sclera) or inner eyelid,,Coughing up blood or sputum,Fever,Night sweats,,,,,,,,,0
+Diphtheria,Discolored sores,Eye discharge ,Headache,Nausea and vomiting,Diarrhea,,,,,,,,,0
+Pertussis (Whooping Cough),Fever or chills,Blisters,Leg cramps,Rapid dehydration,Dry mouth,,,,,,,,,0
+Hepatitis A,Fever or feeling feverish/chills,Cough,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,,,,,,,,,0
+Hepatitis B,"Flu-like symptoms (fever, sore throat)",Cough,Headache,Joint pain,Conjunctivitis (red eyes),,,,,,,,,0
+Hepatitis C,Persistent cough (≥3 weeks),Swollen lymph nodes,Muscle pain,Headache,Sore throat,,,,,,,,,0
+Syphilis,Fever,Chest pain,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),,,,,,,,,0
+Gonorrhea,Watery diarrhea (rice-water stools),Chills,Muscle aches,Tiredness,Loss of appetite,,,,,,,,,0
+Chlamydia,High fever,Vomiting,Rash starting on the face,Swollen lymph nodes,Headache,,,,,,,,,0
+Lyme Disease,Erythema migrans (bull's-eye rash),Severe headache,Chills,Headache,Fatigue,Muscle and joint aches,Swollen lymph nodes,,,,,,,0
+Rabies,"Prodrome: fever, headache, weakness, discomfort",Prickling/itching at bite site,Anxiety,Confusion,Agitation,Hydrophobia (fear of water),Excessive salivation,Seizures,,,,,,0
+Yellow Fever,Fever,Muscle pain (backache),Headache,Loss of appetite,Nausea or vomiting,Jaundice (yellowing of skin/eyes),Bleeding (severe cases),,,,,,,0
+Typhoid Fever,Prolonged high fever,Headache,Stomach pain/abdominal pain,Weakness,Loss of appetite,Constipation or diarrhea,Rose-colored rash (sometimes),,,,,,,0
+Pneumonia,Cough (productive or dry),Fever or chills,Shortness of breath,Chest pain when breathing or coughing,Fatigue,Nausea or vomiting,Confusion (in older adults),,,,,,,0
+Meningitis,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,0
+Coronary Artery Disease,High fever,Runny nose,Irritability,Headache,Cough,,,,,,,,,0
+Myocardial Infarction (Heart Attack),Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,,,,,,,,,0
+Stroke,Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,,,,,,,,,0
+Hypertension (High Blood Pressure),Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,,,,,,,,,0
+Heart Failure,Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,,,,,,,,,0
+Arrhythmia,Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,,,,,,,,,0
+Atherosclerosis,Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,,,,,,,,,0
+Peripheral Artery Disease,Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),,,,,,,,,0
+Aortic Aneurysm,Watering eyes,Sore throat,Headache,Mild fatigue,Chills,,,,,,,,,0
+Cardiomyopathy,High fever,Red eyes,Cough,Small white spots inside the cheeks,,,,,,,,,,0
+Congenital Heart Disease,Slight bleeding if spots are scraped,Soreness or burning in the mouth,"Dry, cracked skin at mouth corners",Bad taste in the mouth,"Redness, irritation, and pain under dentures (denture stomatitis)",,,,,,,,,0
+Rheumatic Heart Disease,Fatigue,Sore throat,Runny or stuffy nose,Mild fever,Headache,,,,,,,,,0
+Deep Vein Thrombosis,Rash,Cough,Headache,Joint pain,Generally feeling unwell (malaise),,,,,,,,,0
+Pulmonary Embolism,Itching,#SPILL!,Infection from scratched skin,Visible lice on the scalp,Trouble sleeping,,,,,,,,,0
+Valvular Heart Disease,Redness in the white of the eye (sclera) or inner eyelid,"Eye discharge (yellowish, greenish, or white; may cause crusting)",Sensation of a foreign object in the eye,Dry or watery eyes (epiphora),Itchy or irritated eyes,,,,,,,,,0
+Angina,Discolored sores,Blisters,Pain,Redness,Swelling,,,,,,,,,0
+Bradycardia,Fever or chills,Cough,Shortness of breath,Sore throat,Congestion or runny nose,,,,,,,,,0
+Tachycardia,Fever or feeling feverish/chills,Cough,Sore throat,Runny or stuffy nose,Muscle or body aches,,,,,,,,,0
+Atrial Fibrillation,"Flu-like symptoms (fever, sore throat)",Swollen lymph nodes,Rash,Fatigue,Weight loss,,,,,,,,,0
+Endocarditis,Persistent cough (≥3 weeks),Chest pain,Coughing up blood or sputum,Fever,Night sweats,,,,,,,,,0
+Lung Cancer,Fever,Chills,Headache,Nausea and vomiting,Diarrhea,,,,,,,,,0
+Breast Cancer,Watery diarrhea (rice-water stools),Vomiting,Leg cramps,Rapid dehydration,Dry mouth,,,,,,,,,0
+Prostate Cancer,High fever,Severe headache,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,,,,,,,,,0
+Colorectal Cancer,Fever,Rash,Headache,Joint pain,Conjunctivitis (red eyes),,,,,,,,,0
+Melanoma (Skin Cancer),Sudden fever,Fatigue,Muscle pain,Headache,Sore throat,,,,,,,,,0
+Leukemia,High fever,Cough,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),,,,,,,,,0
+Lymphoma,Fever,Headache,Muscle aches,Tiredness,Loss of appetite,,,,,,,,,0
+Pancreatic Cancer,Low-grade fever,Sore throat,Rash starting on the face,Swollen lymph nodes,Headache,,,,,,,,,0
+Ovarian Cancer,Itchy blister-like rash,Fever,Malaise,Loss of appetite,Headache,,,,,,,,,0
+Cervical Cancer,High fever,Malaise,Headache,Backache,"Rash (firm, deep-seated vesicles/pustules)",,,,,,,,,0
+Stomach Cancer,Often asymptomatic,"Flu-like symptoms (fever, sore throat)",Nausea,Headache,Muscle weakness or paralysis (rare),,,,,,,,,0
+Liver Cancer,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,0
+Brain Cancer,High fever,Runny nose,Irritability,Headache,Cough,,,,,,,,,0
+Kidney Cancer,Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,,,,,,,,,0
+Bladder Cancer,Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,,,,,,,,,0
+Thyroid Cancer,Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,,,,,,,,,0
+Esophageal Cancer,Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,,,,,,,,,0
+Uterine Cancer,Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,,,,,,,,,0
+Testicular Cancer,Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,,,,,,,,,0
+Multiple Myeloma,Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),,,,,,,,,0
+Sarcoma,Watering eyes,Sore throat,Headache,Mild fatigue,Chills,,,,,,,,,0
+Oral Cancer,High fever,Red eyes,Cough,Small white spots inside the cheeks,,,,,,,,,,0
+Throat Cancer,Slight bleeding if spots are scraped,Soreness or burning in the mouth,"Dry, cracked skin at mouth corners",Bad taste in the mouth,"Redness, irritation, and pain under dentures (denture stomatitis)",,,,,,,,,0
+Gallbladder Cancer,Fatigue,Sore throat,Runny or stuffy nose,Mild fever,Headache,,,,,,,,,0
+Hodgkin's Lymphoma,Rash,Cough,Headache,Joint pain,Generally feeling unwell (malaise),,,,,,,,,0
+Non-Hodgkin's Lymphoma,Itching,#SPILL!,Infection from scratched skin,Visible lice on the scalp,Trouble sleeping,,,,,,,,,0
+Basal Cell Carcinoma,Redness in the white of the eye (sclera) or inner eyelid,"Eye discharge (yellowish, greenish, or white; may cause crusting)",Sensation of a foreign object in the eye,Dry or watery eyes (epiphora),Itchy or irritated eyes,,,,,,,,,0
+Squamous Cell Carcinoma,Discolored sores,Blisters,Pain,Redness,Swelling,,,,,,,,,0
+Glioblastoma,Fever or chills,Cough,Shortness of breath,Sore throat,Congestion or runny nose,,,,,,,,,0
+Rheumatoid Arthritis,Fever or feeling feverish/chills,Cough,Sore throat,Runny or stuffy nose,Muscle or body aches,,,,,,,,,0
+Lupus (Systemic Lupus Erythematosus),"Flu-like symptoms (fever, sore throat)",Swollen lymph nodes,Rash,Fatigue,Weight loss,,,,,,,,,0
+Multiple Sclerosis,Persistent cough (≥3 weeks),Chest pain,Coughing up blood or sputum,Fever,Night sweats,,,,,,,,,0
+Type 1 Diabetes,Fever,Chills,Headache,Nausea and vomiting,Diarrhea,,,,,,,,,0
+Psoriasis,Watery diarrhea (rice-water stools),Vomiting,Leg cramps,Rapid dehydration,Dry mouth,,,,,,,,,0
+Celiac Disease,High fever,Severe headache,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,,,,,,,,,0
+Crohn's Disease,Fever,Rash,Headache,Joint pain,Conjunctivitis (red eyes),,,,,,,,,0
+Ulcerative Colitis,Sudden fever,Fatigue,Muscle pain,Headache,Sore throat,,,,,,,,,0
+Hashimoto's Thyroiditis,High fever,Cough,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),,,,,,,,,0
+Graves' Disease,Fever,Headache,Muscle aches,Tiredness,Loss of appetite,,,,,,,,,0
+Sjögren's Syndrome,Low-grade fever,Sore throat,Rash starting on the face,Swollen lymph nodes,Headache,,,,,,,,,0
+Scleroderma,Itchy blister-like rash,Fever,Malaise,Loss of appetite,Headache,,,,,,,,,0
+Myasthenia Gravis,High fever,Malaise,Headache,Backache,"Rash (firm, deep-seated vesicles/pustules)",,,,,,,,,0
+Alopecia Areata,Often asymptomatic,"Flu-like symptoms (fever, sore throat)",Nausea,Headache,Muscle weakness or paralysis (rare),,,,,,,,,0
+Vitiligo,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,0
+Alzheimer's Disease,High fever,Runny nose,Irritability,Headache,Cough,,,,,,,,,0
+Parkinson's Disease,Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,,,,,,,,,0
+Epilepsy,Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,,,,,,,,,0
+Migraine,Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,,,,,,,,,0
+Amyotrophic Lateral Sclerosis (ALS),Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,,,,,,,,,0
+Huntington's Disease,Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,,,,,,,,,0
+Cerebral Palsy,Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,,,,,,,,,0
+Muscular Dystrophy,Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),,,,,,,,,0
+Tourette Syndrome,Watering eyes,Sore throat,Headache,Mild fatigue,Chills,,,,,,,,,0
+Narcolepsy,High fever,Red eyes,Cough,Small white spots inside the cheeks,,,,,,,,,,0
+Restless Legs Syndrome,Slight bleeding if spots are scraped,Soreness or burning in the mouth,"Dry, cracked skin at mouth corners",Bad taste in the mouth,"Redness, irritation, and pain under dentures (denture stomatitis)",,,,,,,,,0
+Bell's Palsy,Fatigue,Sore throat,Runny or stuffy nose,Mild fever,Headache,,,,,,,,,0
+Guillain-Barré Syndrome,Rash,Cough,Headache,Joint pain,Generally feeling unwell (malaise),,,,,,,,,0
+Trigeminal Neuralgia,Itching,#SPILL!,Infection from scratched skin,Visible lice on the scalp,Trouble sleeping,,,,,,,,,0
+Sciatica,Redness in the white of the eye (sclera) or inner eyelid,"Eye discharge (yellowish, greenish, or white; may cause crusting)",Sensation of a foreign object in the eye,Dry or watery eyes (epiphora),Itchy or irritated eyes,,,,,,,,,0
+Carpal Tunnel Syndrome,Discolored sores,Blisters,Pain,Redness,Swelling,,,,,,,,,0
+Vertigo,Fever or chills,Cough,Shortness of breath,Sore throat,Congestion or runny nose,,,,,,,,,0
+Dementia,Fever or feeling feverish/chills,Cough,Sore throat,Runny or stuffy nose,Muscle or body aches,,,,,,,,,0
+Encephalitis,"Flu-like symptoms (fever, sore throat)",Swollen lymph nodes,Rash,Fatigue,Weight loss,,,,,,,,,0
+Creutzfeldt-Jakob Disease,Persistent cough (≥3 weeks),Chest pain,Coughing up blood or sputum,Fever,Night sweats,,,,,,,,,0
+Chronic Fatigue Syndrome,Fever,Chills,Headache,Nausea and vomiting,Diarrhea,,,,,,,,,0
+Fibromyalgia,Watery diarrhea (rice-water stools),Vomiting,Leg cramps,Rapid dehydration,Dry mouth,,,,,,,,,0
+Concussion,High fever,Severe headache,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,,,,,,,,,0
+Traumatic Brain Injury,Fever,Rash,Headache,Joint pain,Conjunctivitis (red eyes),,,,,,,,,0
+Type 2 Diabetes,Sudden fever,Fatigue,Muscle pain,Headache,Sore throat,,,,,,,,,0
+Hypothyroidism,High fever,Cough,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),,,,,,,,,0
+Hyperthyroidism,Fever,Headache,Muscle aches,Tiredness,Loss of appetite,,,,,,,,,0
+Cushing's Syndrome,Low-grade fever,Sore throat,Rash starting on the face,Swollen lymph nodes,Headache,,,,,,,,,0
+Addison's Disease,Itchy blister-like rash,Fever,Malaise,Loss of appetite,Headache,,,,,,,,,0
+Polycystic Ovary Syndrome (PCOS),High fever,Malaise,Headache,Backache,"Rash (firm, deep-seated vesicles/pustules)",,,,,,,,,0
+Acromegaly,Often asymptomatic,"Flu-like symptoms (fever, sore throat)",Nausea,Headache,Muscle weakness or paralysis (rare),,,,,,,,,0
+Gigantism,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,0
+Dwarfism,High fever,Runny nose,Irritability,Headache,Cough,,,,,,,,,0
+Diabetes Insipidus,Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,,,,,,,,,0
+Goiter,Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,,,,,,,,,0
+Osteoporosis,Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,,,,,,,,,0
+Hyperparathyroidism,Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,,,,,,,,,0
+Hypoparathyroidism,Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,,,,,,,,,0
+Adrenal Insufficiency,Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,,,,,,,,,0
+Asthma,Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),,,,,,,,,0
+Chronic Obstructive Pulmonary Disease (COPD),Watering eyes,Sore throat,Headache,Mild fatigue,Chills,,,,,,,,,0
+Bronchitis,High fever,Red eyes,Cough,Small white spots inside the cheeks,,,,,,,,,,0
+Emphysema,Slight bleeding if spots are scraped,Soreness or burning in the mouth,"Dry, cracked skin at mouth corners",Bad taste in the mouth,"Redness, irritation, and pain under dentures (denture stomatitis)",,,,,,,,,0
+Pulmonary Fibrosis,Fatigue,Sore throat,Runny or stuffy nose,Mild fever,Headache,,,,,,,,,0
+Sarcoidosis,Rash,Cough,Headache,Joint pain,Generally feeling unwell (malaise),,,,,,,,,0
+Sleep Apnea,Itching,#SPILL!,Infection from scratched skin,Visible lice on the scalp,Trouble sleeping,,,,,,,,,0
+Sinusitis,Redness in the white of the eye (sclera) or inner eyelid,"Eye discharge (yellowish, greenish, or white; may cause crusting)",Sensation of a foreign object in the eye,Dry or watery eyes (epiphora),Itchy or irritated eyes,,,,,,,,,0
+Pleurisy,Discolored sores,Blisters,Pain,Redness,Swelling,,,,,,,,,0
+Asbestosis,Fever or chills,Cough,Shortness of breath,Sore throat,Congestion or runny nose,,,,,,,,,0
+Silicosis,Fever or feeling feverish/chills,Cough,Sore throat,Runny or stuffy nose,Muscle or body aches,,,,,,,,,0
+Legionnaires' Disease,"Flu-like symptoms (fever, sore throat)",Swollen lymph nodes,Rash,Fatigue,Weight loss,,,,,,,,,0
+Acute Respiratory Distress Syndrome (ARDS),Persistent cough (≥3 weeks),Chest pain,Coughing up blood or sputum,Fever,Night sweats,,,,,,,,,0
+Pneumothorax,Fever,Chills,Headache,Nausea and vomiting,Diarrhea,,,,,,,,,0
+Pulmonary Hypertension,Watery diarrhea (rice-water stools),Vomiting,Leg cramps,Rapid dehydration,Dry mouth,,,,,,,,,0
+Down Syndrome,High fever,Severe headache,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,,,,,,,,,0
+Cystic Fibrosis,Fever,Rash,Headache,Joint pain,Conjunctivitis (red eyes),,,,,,,,,0
+Sickle Cell Anemia,Sudden fever,Fatigue,Muscle pain,Headache,Sore throat,,,,,,,,,0
+Hemophilia,High fever,Cough,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),,,,,,,,,0
+Duchenne Muscular Dystrophy,Fever,Headache,Muscle aches,Tiredness,Loss of appetite,,,,,,,,,0
+Tay-Sachs Disease,Low-grade fever,Sore throat,Rash starting on the face,Swollen lymph nodes,Headache,,,,,,,,,0
+Phenylketonuria (PKU),Itchy blister-like rash,Fever,Malaise,Loss of appetite,Headache,,,,,,,,,0
+Turner Syndrome,High fever,Malaise,Headache,Backache,"Rash (firm, deep-seated vesicles/pustules)",,,,,,,,,0
+Klinefelter Syndrome,Often asymptomatic,"Flu-like symptoms (fever, sore throat)",Nausea,Headache,Muscle weakness or paralysis (rare),,,,,,,,,0
+Marfan Syndrome,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,0
+Fragile X Syndrome,High fever,Runny nose,Irritability,Headache,Cough,,,,,,,,,0
+Edwards Syndrome,Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,,,,,,,,,0
+Patau Syndrome,Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,,,,,,,,,0
+Thalassemia,Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,,,,,,,,,0
+G6PD Deficiency,Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,,,,,,,,,0
+Albinism,Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,,,,,,,,,0
+Neurofibromatosis,Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,,,,,,,,,0
+Gaucher's Disease,Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),,,,,,,,,0
+Wilson's Disease,Watering eyes,Sore throat,Headache,Mild fatigue,Chills,,,,,,,,,0
+Progeria,High fever,Red eyes,Cough,Small white spots inside the cheeks,,,,,,,,,,0
+Major Depressive Disorder,Slight bleeding if spots are scraped,Soreness or burning in the mouth,"Dry, cracked skin at mouth corners",Bad taste in the mouth,"Redness, irritation, and pain under dentures (denture stomatitis)",,,,,,,,,0
+Bipolar Disorder,Fatigue,Sore throat,Runny or stuffy nose,Mild fever,Headache,,,,,,,,,0
+Schizophrenia,Rash,Cough,Headache,Joint pain,Generally feeling unwell (malaise),,,,,,,,,0
+Generalized Anxiety Disorder,Itching,#SPILL!,Infection from scratched skin,Visible lice on the scalp,Trouble sleeping,,,,,,,,,0
+Panic Disorder,Redness in the white of the eye (sclera) or inner eyelid,"Eye discharge (yellowish, greenish, or white; may cause crusting)",Sensation of a foreign object in the eye,Dry or watery eyes (epiphora),Itchy or irritated eyes,,,,,,,,,0
+Obsessive-Compulsive Disorder (OCD),Discolored sores,Blisters,Pain,Redness,Swelling,,,,,,,,,0
+Post-Traumatic Stress Disorder (PTSD),Fever or chills,Cough,Shortness of breath,Sore throat,Congestion or runny nose,,,,,,,,,0
+Social Anxiety Disorder,Fever or feeling feverish/chills,Cough,Sore throat,Runny or stuffy nose,Muscle or body aches,,,,,,,,,0
+Phobias,"Flu-like symptoms (fever, sore throat)",Swollen lymph nodes,Rash,Fatigue,Weight loss,,,,,,,,,0
+Anorexia Nervosa,Persistent cough (≥3 weeks),Chest pain,Coughing up blood or sputum,Fever,Night sweats,,,,,,,,,0
+Bulimia Nervosa,Fever,Chills,Headache,Nausea and vomiting,Diarrhea,,,,,,,,,0
+Borderline Personality Disorder,Watery diarrhea (rice-water stools),Vomiting,Leg cramps,Rapid dehydration,Dry mouth,,,,,,,,,0
+Attention-Deficit/Hyperactivity Disorder (ADHD),High fever,Severe headache,Pain behind the eyes,Muscle and joint pains,Nausea and vomiting,,,,,,,,,0
+Autism Spectrum Disorder,Fever,Rash,Headache,Joint pain,Conjunctivitis (red eyes),,,,,,,,,0
+Dyslexia,Sudden fever,Fatigue,Muscle pain,Headache,Sore throat,,,,,,,,,0
+Insomnia,High fever,Cough,Runny nose,"Red, watery eyes (conjunctivitis)",Koplik spots (inside mouth),,,,,,,,,0
+Substance Use Disorder,Fever,Headache,Muscle aches,Tiredness,Loss of appetite,,,,,,,,,0
+Oppositional Defiant Disorder,Low-grade fever,Sore throat,Rash starting on the face,Swollen lymph nodes,Headache,,,,,,,,,0
+Conduct Disorder,Itchy blister-like rash,Fever,Malaise,Loss of appetite,Headache,,,,,,,,,0
+Body Dysmorphic Disorder,High fever,Malaise,Headache,Backache,"Rash (firm, deep-seated vesicles/pustules)",,,,,,,,,0
+Kidney Stones,Often asymptomatic,"Flu-like symptoms (fever, sore throat)",Nausea,Headache,Muscle weakness or paralysis (rare),,,,,,,,,0
+Gout,Runny nose,Rash,Red eyes,Loss of appetite,Rashes,,,,,,,,,0
+Cirrhosis,High fever,Runny nose,Irritability,Headache,Cough,,,,,,,,,0
+Gallstones,Stomach cramps,Nausea,Fatigue,Abdominal pain,Loss of appetite,,,,,,,,,0
+Glaucoma,Fever,Abdominal pain or cramps,Diarrhea,Nausea,Vomiting,,,,,,,,,0
+Cataracts,Headache,"Swollen, painful salivary glands",Pain while chewing or swallowing,Fever,Muscle aches,,,,,,,,,0
+Macular Degeneration,Sore throat,Fever,Swollen lymph nodes,Rash,Body aches,,,,,,,,,0
+Eczema (Atopic Dermatitis),Fever,Rash on hands and feet,Irritability,Sore throat,Mouth sores,,,,,,,,,0
+Acne,Sneezing,Fever,"Cyanosis (blue lips, tongue, nailbeds)",Exhaustion,Sneezing,,,,,,,,,0
+Irritable Bowel Syndrome (IBS),Swollen glands,Fever,Sore throat,Strawberry tongue,Fever (100.4ï¿½F / 38.0ï¿½C or higher),,,,,,,,,0

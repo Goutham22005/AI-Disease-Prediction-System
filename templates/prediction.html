@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Disease Prediction System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --bg-soft: #ffffff;
+      --primary: #2563eb;
+      --accent: #059669;
+      --danger: #dc2626;
+      --border: #e2e8f0;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 30% 20%, #ffffff, #bfdbfe 55%, #60a5fa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      color: #1f2937;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .logo-text-main {
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: 0.02em;
+    }
+
+    .logo-text-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag-pill {
+      font-size: 11px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #eff6ff;
+      color: #1e3a8a;
+    }
+
+    .btn-outline {
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: 0.15s ease;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    @media (max-width: 768px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Centered layout with only form card */
+    .layout-single {
+      display: flex;
+      justify-content: center;
+    }
+
+    .form-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border);
+    }
+
+    .form-header {
+      margin-bottom: 10px;
+    }
+
+    .form-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .form-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      background: #ecfdf5;
+      color: #15803d;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #16a34a;
+    }
+
+    form {
+      margin-top: 10px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: grid;
+      gap: 4px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      font-size: 12px;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      font-size: 13px;
+      color: var(--text-main);
+      outline: none;
+      transition: 0.15s ease;
+      resize: vertical;
+      min-height: 36px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9ca3af;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.06);
+    }
+
+    .help-text {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      padding: 8px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: #9ca3af;
+      background: #ffffff;
+      color: #4b5563;
+    }
+
+    .btn-primary {
+      border-radius: 999px;
+      border: none;
+      background: var(--primary);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: wait;
+    }
+
+    .btn-icon {
+      font-size: 13px;
+    }
+
+    /* Result panel */
+    .result-panel {
+      margin-top: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      padding: 9px 10px;
+      font-size: 12px;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .result-title {
+      font-weight: 500;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-muted);
+    }
+
+    .result-disease {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: var(--primary);
+    }
+
+    .result-prob {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .result-extra {
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px dashed #d1d5db;
+      padding-top: 5px;
+      margin-top: 3px;
+    }
+
+    .result-warning {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--danger);
+      display: flex;
+      gap: 6px;
+    }
+
+    .result-warning-icon {
+      font-size: 13px;
+      line-height: 1.3;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 22px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="logo-wrap">
+        <div class="logo-mark">AI</div>
+        <div>
+          <div class="logo-text-main">AI Disease Prediction System</div>
+          <div class="logo-text-sub">Symptom-based risk estimation (Academic Project)</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="tag-pill">Model: Random Forest</div>
+        <button class="btn-outline">View Technical Report</button>
+      </div>
+    </header>
+
+    <main class="layout-single">
+      <section class="form-card">
+        <div class="form-header">
+          <div class="form-title">Run a prediction</div>
+          <div class="form-subtitle">
+            Fill the details below and click <strong>Predict Disease</strong> to view the model output.
+          </div>
+          <div class="status">
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              Model status: Online (demo)
+            </div>
+            <span>Version: 1.0 • Engine: Random Forest</span>
+          </div>
+        </div>
+
+        <form id="predict-form">
+          <div class="field-row">
+            <div class="field-group">
+              <label for="age">Age (years)</label>
+              <input type="number" id="age" name="age" min="1" max="120" placeholder="e.g. 28" required />
+            </div>
+            <div class="field-group">
+              <label for="gender">Gender</label>
+              <select id="gender" name="gender" required>
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other / Prefer not to say</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="symptoms">Key symptoms</label>
+            <textarea id="symptoms" name="symptoms" rows="3"
+              placeholder="Example: high fever, headache, vomiting, joint pain"></textarea>
+            <div class="help-text">
+              List 3–8 main symptoms separated by commas. The backend will map these to the internal symptom list.
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="duration">Duration of symptoms</label>
+            <input type="text" id="duration" name="duration" placeholder="e.g. 3 days, 2 weeks, since yesterday" />
+          </div>
+
+          <div class="field-group">
+            <label for="notes">Additional notes (optional)</label>
+            <textarea id="notes" name="notes" rows="2"
+              placeholder="Any relevant history (e.g. diabetes, recent travel, chronic illness)"></textarea>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn-secondary" id="reset-btn">Clear</button>
+            <button type="submit" class="btn-primary" id="predict-btn">
+              <span class="btn-icon">▶</span>
+              <span>Predict Disease</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="result-panel" id="result-panel">
+          <div class="result-header">
+            <div class="result-title">Prediction result</div>
+            <div class="badge" id="result-status">Awaiting input</div>
+          </div>
+          <div class="result-body">
+            <div class="result-disease" id="result-disease">No prediction yet</div>
+            <div class="result-prob" id="result-prob">
+              Enter the details above and run the model to see the most likely disease.
+            </div>
+            <div class="result-extra" id="result-extra">
+              The system will display the top predicted disease along with a confidence score and a brief interpretation.
+            </div>
+          </div>
+          <div class="result-warning">
+            <span class="result-warning-icon">!</span>
+            <span>
+              If the patient has severe symptoms such as chest pain, difficulty breathing,
+              sudden weakness, or confusion, please refer to emergency care immediately.
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>© 2025 AI Disease Prediction System – Academic / Research Prototype</span>
+      <span>Technology stack: Python, Flask API, Random Forest, Structured symptom dataset</span>
+    </footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("predict-form");
+    const predictBtn = document.getElementById("predict-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    const resultStatus = document.getElementById("result-status");
+    const resultDisease = document.getElementById("result-disease");
+    const resultProb = document.getElementById("result-prob");
+    const resultExtra = document.getElementById("result-extra");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const age = document.getElementById("age").value.trim();
+      const gender = document.getElementById("gender").value;
+      const symptomsText = document.getElementById("symptoms").value.trim();
+      const duration = document.getElementById("duration").value.trim();
+
+      if (!age || !gender || !symptomsText) {
+        alert("Please fill Age, Gender and Symptoms before prediction.");
+        return;
+      }
+
+      // Parse symptoms into array
+      const symptoms = symptomsText.split(',').map(s => s.trim()).filter(s => s);
+
+      if (symptoms.length === 0) {
+        alert("Please enter at least one symptom.");
+        return;
+      }
+
+      predictBtn.disabled = true;
+      predictBtn.innerHTML = '<span class="btn-icon">⏳</span><span>Running model…</span>';
+      resultStatus.textContent = "Processing...";
+      resultStatus.style.background = "#eff6ff";
+      resultStatus.style.color = "#1d4ed8";
+
+      try {
+        // 👇 CHANGED: Now pointing to Localhost
+        const response = await fetch("http://127.0.0.1:5000/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ "symptoms": symptoms })
+        });
+
+        const data = await response.json();
+
+        if (data.error) {
+          alert("Error: " + data.error);
+          resultStatus.textContent = "Error occurred";
+          resultStatus.style.background = "#fef2f2";
+          resultStatus.style.color = "#dc2626";
+        } else {
+          resultDisease.textContent = data.disease;
+          resultProb.textContent = "Confidence: " + data.confidence;
+          resultExtra.textContent = "Prediction based on provided symptoms." + (duration ? " Reported duration: " + duration + "." : "");
+
+          resultStatus.textContent = "Prediction completed";
+          resultStatus.style.background = "#ecfdf5";
+          resultStatus.style.color = "#166534";
+        }
+      } catch (error) {
+        alert("Connection Failed. Is api.py running?");
+        console.error(error);
+        resultStatus.textContent = "Connection failed";
+        resultStatus.style.background = "#fef2f2";
+        resultStatus.style.color = "#dc2626";
+      }
+
+      predictBtn.disabled = false;
+      predictBtn.innerHTML = '<span class="btn-icon">▶</span><span>Predict Disease</span>';
+    });
+
+    resetBtn.addEventListener("click", () => {
+      form.reset();
+      resultStatus.textContent = "Awaiting input";
+      resultStatus.style.background = "#ffffff";
+      resultStatus.style.color = "#6b7280";
+      resultDisease.textContent = "No prediction yet";
+      resultProb.textContent =
+        "Enter the details above and run the model to see the most likely disease.";
+      resultExtra.textContent =
+        "The system will display the top predicted disease along with a confidence score and a brief interpretation.";
+    });
+  </script>
+</body>
+</html>
