@@ -229,6 +229,167 @@ def trends():
 def predict_page():
     return render_template('prediction.html')
 
+@app.route('/analysis-report')
+def analysis_report():
+    mrn = request.args.get('mrn', 'Not provided')
+    disease = request.args.get('disease', 'Cardiovascular Risk')
+    confidence = request.args.get('confidence', '94.0%')
+    
+    try:
+        conf_val = float(confidence.replace('%', ''))
+    except:
+        conf_val = 94.0
+    
+    dashoffset = 552.92 * (1 - conf_val / 100)
+    
+    temp = request.args.get('temp', '')
+    bp_sys = request.args.get('bp_sys', '')
+    bp_dia = request.args.get('bp_dia', '')
+    hr = request.args.get('hr', '')
+    history = request.args.get('history', 'None reported')
+    symptoms_str = request.args.get('symptoms', '')
+    symptoms = [s.strip() for s in symptoms_str.split(',') if s.strip()]
+    
+    if conf_val >= 70:
+        reliability = "High Reliability"
+        reliability_color = "bg-secondary-container text-on-secondary-container"
+    elif conf_val >= 40:
+        reliability = "Moderate Reliability"
+        reliability_color = "bg-tertiary-fixed-dim/20 text-on-tertiary-container"
+    else:
+        reliability = "Low Reliability"
+        reliability_color = "bg-error-container text-on-error-container"
+        
+    risk_factors = []
+    if bp_sys:
+        try:
+            sys_val = int(bp_sys)
+            if sys_val >= 140:
+                risk_factors.append({
+                    "name": "Systolic Blood Pressure",
+                    "value": f"{bp_sys} mmHg (Elevated)",
+                    "impact": "Critical Impact",
+                    "color_class": "bg-error-container text-on-error-container",
+                    "icon": "speed"
+                })
+            elif sys_val >= 120:
+                risk_factors.append({
+                    "name": "Systolic Blood Pressure",
+                    "value": f"{bp_sys} mmHg (Borderline)",
+                    "impact": "Moderate Impact",
+                    "color_class": "bg-tertiary-fixed text-on-tertiary-fixed-variant",
+                    "icon": "speed"
+                })
+        except:
+            pass
+            
+    if temp:
+        try:
+            temp_val = float(temp)
+            if temp_val >= 38.0:
+                risk_factors.append({
+                    "name": "Body Temperature",
+                    "value": f"{temp} °C (Pyrexia)",
+                    "impact": "High Impact",
+                    "color_class": "bg-error-container text-on-error-container",
+                    "icon": "thermostat"
+                })
+        except:
+            pass
+            
+    if hr:
+        try:
+            hr_val = int(hr)
+            if hr_val >= 100:
+                risk_factors.append({
+                    "name": "Heart Rate",
+                    "value": f"{hr} BPM (Tachycardia)",
+                    "impact": "High Impact",
+                    "color_class": "bg-error-container text-on-error-container",
+                    "icon": "favorite"
+                })
+            elif hr_val <= 60:
+                risk_factors.append({
+                    "name": "Heart Rate",
+                    "value": f"{hr} BPM (Bradycardia)",
+                    "impact": "Moderate Impact",
+                    "color_class": "bg-tertiary-fixed text-on-tertiary-fixed-variant",
+                    "icon": "favorite"
+                })
+        except:
+            pass
+            
+    for sym in symptoms[:3]:
+        risk_factors.append({
+            "name": sym.title(),
+            "value": "Active Symptom",
+            "impact": "Symptom Correlation",
+            "color_class": "bg-secondary-container text-on-secondary-fixed-variant",
+            "icon": "medical_services"
+        })
+        
+    if not risk_factors:
+        risk_factors = [
+            {
+                "name": "Biometric Markers",
+                "value": "No abnormal vital signs recorded",
+                "impact": "Stable",
+                "color_class": "bg-secondary-container text-on-secondary-fixed-variant",
+                "icon": "biotech"
+            }
+        ]
+        
+    recommendations = []
+    disease_lower = disease.lower()
+    if "dengue" in disease_lower:
+        recommendations = [
+            {"text": "Avoid aspirin, ibuprofen, or naproxen (NSAIDs) as they can increase bleeding risk.", "icon": "cancel", "color": "text-error"},
+            {"text": "Prioritize bed rest and high fluid intake (water, oral rehydration solutions).", "icon": "check_circle", "color": "text-secondary"},
+            {"text": "Monitor for warning signs such as severe abdominal pain, persistent vomiting, or mucosal bleeding.", "icon": "info", "color": "text-tertiary-fixed-dim"}
+        ]
+    elif any(x in disease_lower for x in ["cardiac", "heart", "myocardial", "infarction"]):
+        recommendations = [
+            {"text": "⚠️ EMERGENCY: Seek immediate emergency medical attention (Call 911/ER).", "icon": "emergency", "color": "text-error"},
+            {"text": "Chew one full adult aspirin (325mg) if advised by emergency operators.", "icon": "check_circle", "color": "text-secondary"},
+            {"text": "Remain completely still and rest while waiting for medical personnel.", "icon": "info", "color": "text-tertiary-fixed-dim"}
+        ]
+    elif "malaria" in disease_lower:
+        recommendations = [
+            {"text": "Consult a doctor for malaria screening (thick and thin blood smears) immediately.", "icon": "check_circle", "color": "text-secondary"},
+            {"text": "Start prescribed antimalarial therapy promptly once diagnosed.", "icon": "info", "color": "text-tertiary-fixed-dim"}
+        ]
+    elif "cold" in disease_lower or "flu" in disease_lower:
+        recommendations = [
+            {"text": "Get plenty of rest and stay warm.", "icon": "check_circle", "color": "text-secondary"},
+            {"text": "Maintain high hydration levels with warm fluids.", "icon": "info", "color": "text-tertiary-fixed-dim"},
+            {"text": "Over-the-counter decongestants or cough suppressants can help manage symptoms.", "icon": "info", "color": "text-tertiary-fixed-dim"}
+        ]
+    else:
+        recommendations = [
+            {"text": f"Consult a healthcare professional regarding the predicted {disease}.", "icon": "check_circle", "color": "text-secondary"},
+            {"text": "Monitor vitals and symptoms daily. Record any changes.", "icon": "info", "color": "text-tertiary-fixed-dim"},
+            {"text": "Maintain proper hydration and rest until evaluated by a doctor.", "icon": "info", "color": "text-tertiary-fixed-dim"}
+        ]
+        
+    date_str = datetime.datetime.now().strftime("%b %d, %Y")
+    
+    return render_template('advanced_analysis_report.html',
+                           mrn=mrn,
+                           disease=disease,
+                           confidence=confidence,
+                           dashoffset=dashoffset,
+                           reliability=reliability,
+                           reliability_color=reliability_color,
+                           temp=temp,
+                           bp_sys=bp_sys,
+                           bp_dia=bp_dia,
+                           hr=hr,
+                           history=history,
+                           symptoms=symptoms,
+                           risk_factors=risk_factors,
+                           recommendations=recommendations,
+                           date_str=date_str)
+
 @app.route('/legacy')
 def legacy():
     return redirect(url_for('index'))

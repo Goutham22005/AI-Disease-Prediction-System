@@ -368,6 +368,14 @@
                             <div id="top3-distribution" class="space-y-4"></div>
                         </div>
 
+                        <!-- View Report Button -->
+                        <div class="mt-6 flex justify-end">
+                            <a id="btn-view-report" href="#" class="flex items-center gap-2 px-6 py-3.5 bg-primary text-on-primary font-bold rounded-xl shadow-lg hover:shadow-primary/20 hover:-translate-y-0.5 active:scale-95 transition-all">
+                                <span class="material-symbols-outlined">analytics</span>
+                                <span class="font-label-md text-label-md">View Advanced Analysis Report</span>
+                            </a>
+                        </div>
+
                         <!-- Disclaimer -->
                         <div class="mt-6 flex items-start gap-3 p-4 bg-surface-container rounded-lg border border-outline-variant">
                             <span class="material-symbols-outlined text-outline">warning</span>
@@ -828,6 +836,30 @@
                     </div>
                 `;
             });
+        }
+
+        // Set up Advanced Report button URL parameters
+        const mrnVal = document.getElementById('vitals-mrn').value.trim() || 'Not provided';
+        const tempVal = document.getElementById('vitals-temp').value.trim();
+        const bpSys = document.getElementById('vitals-bp-sys').value.trim();
+        const bpDia = document.getElementById('vitals-bp-dia').value.trim();
+        const hrVal = document.getElementById('vitals-hr').value.trim();
+        const historyVal = document.getElementById('vitals-history').value.trim();
+        const symptomsVal = selectedSymptoms.join(',');
+        
+        const reportUrl = `/analysis-report?mrn=${encodeURIComponent(mrnVal)}` +
+            `&disease=${encodeURIComponent(data.disease)}` +
+            `&confidence=${encodeURIComponent(data.confidence)}` +
+            `&temp=${encodeURIComponent(tempVal)}` +
+            `&bp_sys=${encodeURIComponent(bpSys)}` +
+            `&bp_dia=${encodeURIComponent(bpDia)}` +
+            `&hr=${encodeURIComponent(hrVal)}` +
+            `&history=${encodeURIComponent(historyVal)}` +
+            `&symptoms=${encodeURIComponent(symptomsVal)}`;
+            
+        const reportBtn = document.getElementById('btn-view-report');
+        if (reportBtn) {
+            reportBtn.href = reportUrl;
         }
 
         const resultPanel = document.getElementById('prediction-result-panel');
