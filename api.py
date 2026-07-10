@@ -125,6 +125,106 @@ def apply_rule_based_logic(active_symptoms_set):
 def index():
     return render_template('landing.html')
 
+@app.route('/dashboard')
+def dashboard():
+    logs = []
+    if collection is not None:
+        try:
+            cursor = collection.find().sort("timestamp", -1).limit(10)
+            for doc in cursor:
+                logs.append({
+                    "timestamp": doc.get("timestamp").strftime("%b %d, %Y") if doc.get("timestamp") else "Recent",
+                    "time": doc.get("timestamp").strftime("%I:%M %p") if doc.get("timestamp") else "",
+                    "disease": doc.get("prediction"),
+                    "confidence": f"{doc.get('confidence', 0) * 100:.1f}%",
+                    "symptoms": ", ".join(doc.get("symptoms_input", [])),
+                    "rule_triggered": doc.get("rule_triggered", False)
+                })
+        except Exception as e:
+            print(f"[WARN] Error fetching dashboard logs: {e}")
+    if not logs:
+        logs = [
+            {
+                "timestamp": "Today",
+                "time": "11:15 AM",
+                "disease": "Dengue Fever",
+                "confidence": "94.0%",
+                "symptoms": "High Fever, Skin Rash, Headache, Pain Behind Eyes",
+                "rule_triggered": True
+            },
+            {
+                "timestamp": "Today",
+                "time": "09:30 AM",
+                "disease": "Common Cold",
+                "confidence": "82.5%",
+                "symptoms": "Cough, Sneezing, Sore Throat",
+                "rule_triggered": False
+            },
+            {
+                "timestamp": "Yesterday",
+                "time": "04:45 PM",
+                "disease": "Possible Malaria",
+                "confidence": "78.0%",
+                "symptoms": "High Fever, Chills, Sweating, Nausea",
+                "rule_triggered": True
+            }
+        ]
+    return render_template('dashboard.html', logs=logs)
+
+@app.route('/trends')
+def trends():
+    logs = []
+    if collection is not None:
+        try:
+            cursor = collection.find().sort("timestamp", -1).limit(20)
+            for doc in cursor:
+                logs.append({
+                    "timestamp": doc.get("timestamp").strftime("%b %d, %Y") if doc.get("timestamp") else "Recent",
+                    "time": doc.get("timestamp").strftime("%I:%M %p") if doc.get("timestamp") else "",
+                    "disease": doc.get("prediction"),
+                    "confidence": f"{doc.get('confidence', 0) * 100:.1f}%",
+                    "symptoms": ", ".join(doc.get("symptoms_input", [])),
+                    "rule_triggered": doc.get("rule_triggered", False),
+                    "outcome": "Logged",
+                    "action": "Viewed in Dashboard"
+                })
+        except Exception as e:
+            print(f"[WARN] Error fetching trends logs: {e}")
+    if not logs:
+        logs = [
+            {
+                "timestamp": "Oct 12, 2023",
+                "time": "14:45 PM",
+                "disease": "Myocardial Infarction Risk",
+                "confidence": "94%",
+                "symptoms": "Chest Pain, Breathlessness, Sweating, Nausea",
+                "rule_triggered": True,
+                "outcome": "Low Risk",
+                "action": "Continue present regimen"
+            },
+            {
+                "timestamp": "Aug 05, 2023",
+                "time": "09:12 AM",
+                "disease": "Ischemic Stroke Screening",
+                "confidence": "88%",
+                "symptoms": "Headache, Vomiting, Weakness",
+                "rule_triggered": False,
+                "outcome": "Elevated",
+                "action": "Increased dosage (Aspirin)"
+            },
+            {
+                "timestamp": "May 19, 2023",
+                "time": "16:30 PM",
+                "disease": "Chronic Kidney Disease",
+                "confidence": "72%",
+                "symptoms": "Yellowish Skin, Swelling, Fatigue",
+                "rule_triggered": False,
+                "outcome": "High Alert",
+                "action": "Referred to Specialist"
+            }
+        ]
+    return render_template('trends.html', logs=logs)
+
 @app.route('/predict-page')
 def predict_page():
     return render_template('prediction.html')

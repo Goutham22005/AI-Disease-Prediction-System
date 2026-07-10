@@ -1,305 +1,288 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="light" lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Your AI Analysis — PredictoAI</title>
-  
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  
-  <style>
-    /* ── TOKENS ──────────────────────────────────────── */
-    :root {
-      --bg:         #07070f;
-      --bg2:        #0e0e1a;
-      --surface:    rgba(255,255,255,0.035);
-      --border:     rgba(255,255,255,0.08);
-      --accent-p:   #7c3aed;
-      --accent-c:   #06b6d4;
-      --accent-g:   #10b981;
-      
-      --color-success: #10b981;
-      --color-warning: #f59e0b;
-      --color-danger:  #ef4444;
-
-      --bg-success: rgba(16, 185, 129, 0.1);
-      --bg-warning: rgba(245, 158, 11, 0.1);
-      --bg-danger:  rgba(239, 68, 68, 0.1);
-
-      --text:       #e8e8f5;
-      --text-muted: #7878a0;
-      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
-      --radius:     24px;
-      --radius-sm:  12px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      line-height: 1.6;
-      overflow-x: hidden;
-    }
-
-    /* ── BLOBS ───────────────────────────────────────── */
-    .blob-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .blob {
-      position: absolute; border-radius: 50%; filter: blur(140px); opacity: 0.1;
-      animation: blobPulse 10s ease-in-out infinite alternate; will-change: transform;
-    }
-    .blob-1 { width: 600px; height: 600px; background: #7c3aed; top: -100px; right: -200px; }
-    .blob-2 { width: 500px; height: 500px; background: #06b6d4; bottom: 20%; left: -200px; animation-delay: -5s; }
-    @keyframes blobPulse { from { transform: scale(1) translate(0,0); } to { transform: scale(1.2) translate(-30px, 30px); } }
-
-    /* ── NAVBAR ──────────────────────────────────────── */
-    .navbar {
-      position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 48px; backdrop-filter: blur(24px); background: rgba(7,7,15,0.7); border-bottom: 1px solid var(--border);
-    }
-    .nav-logo { font-size: 20px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
-    .btn-nav { font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); text-decoration: none; transition: 0.3s cubic-bezier(0.16,1,0.3,1); }
-    .btn-nav:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
-
-    /* ── CONTAINER ──────────────────────────────────── */
-    .container {
-      max-width: 1060px;
-      margin: 60px auto;
-      padding: 0 24px;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* Hero Text */
-    .header-text { text-align: center; margin-bottom: 48px; animation: fadeInUp 0.8s backwards; }
-    .header-text h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
-    .header-text h1 span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .header-text p { font-size: 16px; color: var(--text-muted); max-width: 500px; margin: 0 auto; }
-
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* ── SUMMARY CARD ────────────────────────────────── */
-    .summary-card {
-      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 40px;
-      margin-bottom: 56px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      animation: fadeInUp 0.8s 0.1s backwards;
-    }
-
-    .summary-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
-    
-    .badge {
-      display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
-      font-size: 14px; font-weight: 700; letter-spacing: 0.02em; border: 1px solid var(--border);
-      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-    }
-    .badge.success { background: var(--bg-success); color: var(--color-success); border-color: rgba(16,185,129,0.3); }
-    .badge.warning { background: var(--bg-warning); color: var(--color-warning); border-color: rgba(245,158,11,0.3); }
-    .badge.danger  { background: var(--bg-danger); color: var(--color-danger); border-color: rgba(239,68,68,0.3); }
-    .badge.info    { background: rgba(6,182,212,0.1); color: var(--accent-c); border-color: rgba(6,182,212,0.3); }
-
-    .summary-stats { display: flex; gap: 40px; margin-top: 12px; }
-    .stat-box { display: flex; flex-direction: column; }
-    .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
-    .stat-val { font-size: 32px; font-weight: 800; line-height: 1; }
-    
-    .text-warning { color: var(--color-warning); text-shadow: 0 0 20px rgba(245,158,11,0.4); }
-    .text-success { color: var(--color-success); }
-
-    .summary-msg {
-      background: rgba(0,0,0,0.3); padding: 20px 24px; border-radius: var(--radius-sm);
-      border: 1px solid var(--border); font-size: 16px; font-weight: 500; margin-top: 8px;
-    }
-
-    /* ── RESULTS GRID ────────────────────────────────── */
-    .section-title {
-      font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 24px;
-      color: #fff; display: flex; align-items: center; gap: 10px;
-    }
-    .section-title::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-c); box-shadow: 0 0 10px var(--accent-c); }
-
-    .results-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; perspective: 1000px;
-    }
-
-    .result-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 30px 24px;
-      position: relative;
-      opacity: 0;
-      transform: translateY(30px);
-      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .result-card.visible { opacity: 1; transform: translateY(0); }
-    
-    /* Neon glow effect for abnormal cards */
-    .result-card[data-status="High"], .result-card[data-status="Low"] {
-      border-color: rgba(239,68,68,0.4);
-      box-shadow: 0 10px 40px rgba(239,68,68,0.05), inset 0 0 30px rgba(239,68,68,0.02);
-    }
-    .result-card[data-status="Borderline"] {
-      border-color: rgba(245,158,11,0.4);
-      box-shadow: 0 10px 40px rgba(245,158,11,0.05), inset 0 0 30px rgba(245,158,11,0.02);
-    }
-
-    /* Card Layout */
-    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-    .param-name { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.2; }
-    .param-value { font-size: 26px; font-weight: 800; display: flex; align-items: baseline; gap: 4px; text-shadow: 0 0 20px rgba(255,255,255,0.1); }
-    .param-unit { font-size: 14px; font-weight: 600; color: var(--text-muted); text-shadow: none; }
-
-    .param-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; }
-    .meta-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed rgba(255,255,255,0.05); padding-bottom: 8px; }
-    
-    .expl-box {
-      background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: var(--radius-sm);
-      padding: 16px; margin-top: auto; font-size: 14px; color: var(--text); line-height: 1.7;
-      position: relative; overflow: hidden;
-    }
-    .expl-title { font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.1em; color: var(--accent-c); margin-bottom: 6px; }
-    .expl-box.suggestion { border-left: 2px solid var(--accent-p); background: rgba(124,58,237,0.05); }
-    .expl-box.suggestion .expl-title { color: #c4b5fd; }
-
-    /* Responsive */
-    @media (max-width: 768px) {
-      .navbar { padding: 16px 20px; }
-      .container { padding: 0 16px; margin: 40px auto; }
-      .summary-card { padding: 30px 20px; }
-      .summary-stats { flex-direction: column; gap: 20px; }
-    }
-  </style>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Report Analysis Results | MediPredict AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed": "#002111",
+                "on-primary": "#ffffff",
+                "error-container": "#ffdad6",
+                "primary-fixed": "#d6e3ff",
+                "on-secondary": "#ffffff",
+                "on-surface": "#181c1e",
+                "surface-bright": "#f7fafc",
+                "primary": "#002045",
+                "on-secondary-fixed-variant": "#005231",
+                "surface-dim": "#d7dadc",
+                "surface-container-highest": "#e0e3e5",
+                "on-tertiary-container": "#cb9524",
+                "tertiary-fixed": "#ffdeaa",
+                "secondary-fixed-dim": "#83d8a6",
+                "surface-tint": "#455f88",
+                "secondary": "#0a6c44",
+                "on-secondary-container": "#167249",
+                "background": "#f7fafc",
+                "tertiary-fixed-dim": "#f8bc4b",
+                "inverse-primary": "#adc7f7",
+                "primary-container": "#1a365d",
+                "surface-variant": "#e0e3e5",
+                "on-tertiary-fixed": "#271900",
+                "on-primary-fixed-variant": "#2d476f",
+                "on-error": "#ffffff",
+                "secondary-container": "#9ff5c1",
+                "on-surface-variant": "#43474e",
+                "on-primary-fixed": "#001b3c",
+                "secondary-fixed": "#9ff5c1",
+                "tertiary": "#2d1d00",
+                "surface": "#f7fafc",
+                "surface-container-lowest": "#ffffff",
+                "outline": "#74777f",
+                "on-background": "#181c1e",
+                "tertiary-container": "#493100",
+                "on-primary-container": "#86a0cd",
+                "on-error-container": "#93000a",
+                "inverse-on-surface": "#eef1f3",
+                "inverse-surface": "#2d3133",
+                "outline-variant": "#c4c6cf",
+                "on-tertiary": "#ffffff",
+                "error": "#ba1a1a",
+                "primary-fixed-dim": "#adc7f7",
+                "on-tertiary-fixed-variant": "#5f4100",
+                "surface-container-high": "#e5e9eb",
+                "surface-container": "#ebeef0",
+                "surface-container-low": "#f1f4f6"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "margin-mobile": "16px",
+                "container-max": "1440px",
+                "stack-md": "16px",
+                "gutter": "24px",
+                "margin-desktop": "40px",
+                "unit": "8px"
+            },
+            "fontFamily": {
+                "headline-lg-mobile": ["Inter"],
+                "label-sm": ["Inter"],
+                "body-lg": ["Inter"],
+                "headline-md": ["Inter"],
+                "body-md": ["Inter"],
+                "display-lg": ["Inter"],
+                "title-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafc; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(196, 198, 207, 0.3); }
+        .reveal { opacity: 0; transform: translateY(20px); transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+    </style>
 </head>
-<body>
+<body class="bg-background text-on-background">
 
-  <div class="blob-bg" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-  </div>
-
-  <nav class="navbar">
-    <a href="/" class="nav-logo">PredictoAI®</a>
-    <a href="/upload-report" class="btn-nav">← Upload Another</a>
-  </nav>
-
-  <div class="container">
-    <div class="header-text">
-        <h1>Analysis <span>Complete</span></h1>
-        <p>Our vision model successfully digitized and interpreted your medical report parameters.</p>
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-lg z-50">
+    <div class="px-6 mb-10">
+        <a href="/">
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">MediPredict AI</h1>
+        </a>
+        <p class="font-label-md text-label-md text-on-surface-variant">Precision Diagnostics</p>
     </div>
-
-    <!-- SUMMARY -->
-    <div class="summary-card" data-tilt data-tilt-max="2" data-tilt-speed="1000" data-tilt-perspective="1000">
-      <div class="summary-header">
-        <div style="font-size: 20px; font-weight:800; color:#fff;">Global Insight</div>
-        <div class="badge {{ summary.overall_color }}">{{ summary.overall }}</div>
-      </div>
-      
-      <div class="summary-stats">
-        <div class="stat-box">
-          <span class="stat-label">Parameters Verified</span>
-          <span class="stat-val">{{ summary.total }}</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Abnormal Findings</span>
-          <span class="stat-val {% if summary.abnormal > 0 %}text-warning{% else %}text-success{% endif %}">
-            {{ summary.abnormal }}
-          </span>
-        </div>
-      </div>
-
-      <div class="summary-msg">
-        {{ summary.message }}
-      </div>
+    <nav class="flex-1 space-y-1 px-3">
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-label-md text-label-md">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/predict-page">
+            <span class="material-symbols-outlined">medical_services</span>
+            <span class="font-label-md text-label-md">Diagnostic Center</span>
+        </a>
+        <!-- ACTIVE TAB -->
+        <a class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-r-4 border-primary bg-secondary-container/30 transition-transform duration-150 scale-95" href="/upload-report">
+            <span class="material-symbols-outlined">analytics</span>
+            <span class="font-label-md text-label-md">Analysis Reports</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/trends">
+            <span class="material-symbols-outlined">trending_up</span>
+            <span class="font-label-md text-label-md">Health Trends</span>
+        </a>
+    </nav>
+    <div class="px-6 mb-8">
+        <a href="/predict-page" class="block w-full text-center py-3 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold shadow-md hover:opacity-90 transition-opacity">
+            New Consultation
+        </a>
     </div>
+</aside>
 
-    <!-- DETAILS -->
-    <div class="section-title">Parameter Breakdown</div>
-    
-    {% if summary.total == 0 %}
-      <div class="result-card visible" style="text-align: center; padding: 60px;">
-        <div style="font-size: 48px; margin-bottom: 20px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2));">📄</div>
-        <h3 style="font-size: 20px; color: #fff; margin-bottom: 8px;">No Valid Data Extracted</h3>
-        <p style="color: var(--text-muted); font-size:15px; max-width: 400px; margin:0 auto;">The uploaded file did not contain recognized medical parameters. Please ensure it is a clear text-based lab profile.</p>
-      </div>
-    {% else %}
-      <div class="results-grid">
-        {% for r in results %}
-        <!-- Assign status for CSS styling mapping -->
-        <div class="result-card reveal" data-status="{{ r.status }}" 
-             data-tilt data-tilt-max="4" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
-             
-          <div class="card-header">
-            <div class="param-name">{{ r.name }}</div>
-          </div>
-          
-          <div style="margin-bottom:20px;">
-              <div class="param-value {{ r.color }}">
-                {{ r.value }} <span class="param-unit">{{ r.unit }}</span>
-              </div>
-          </div>
-          
-          <div class="param-meta">
-            <div class="meta-row">
-              <span>Status</span>
-              <div class="badge {{ r.color }}" style="font-size: 11px; padding: 3px 10px;">{{ r.status }}</div>
-            </div>
-            <div class="meta-row">
-              <span>Healthy Range</span>
-              <strong style="color: #fff;">{{ r.normal_range }} {{ r.unit }}</strong>
-            </div>
-          </div>
-
-          <div class="expl-box">
-            <div class="expl-title">Interpretation</div>
-            <div>{{ r.explanation }}</div>
-          </div>
-          
-          <div class="expl-box suggestion">
-            <div class="expl-title">Guidance</div>
-            <div>{{ r.suggestion }}</div>
-          </div>
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-40 bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center h-16 px-margin-desktop">
+        <h2 class="font-title-lg text-title-lg font-black text-primary">Analysis Results</h2>
+        <div class="flex items-center gap-6">
+            <a href="/upload-report" class="flex items-center gap-2 text-primary font-bold text-label-md hover:underline">
+                <span class="material-symbols-outlined">upload_file</span>
+                <span>Upload Another Report</span>
+            </a>
         </div>
-        {% endfor %}
-      </div>
-    {% endif %}
+    </header>
 
-  </div>
+    <div class="max-w-container-max mx-auto p-margin-desktop">
+        <!-- Hero Text -->
+        <div class="mb-stack-lg">
+            <h2 class="font-headline-lg text-headline-lg text-primary">Report Digitization & Analysis</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant mt-2">
+                Digitized via OCR. Physiology translation completed by NLP pipelines.
+            </p>
+        </div>
 
-  <!-- Vanilla Tilt -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+        <!-- Global Summary Card -->
+        <div class="bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant p-8 mb-stack-lg flex flex-col md:flex-row justify-between gap-gutter">
+            <div class="flex-1 space-y-4">
+                <div class="flex items-center gap-3">
+                    <span class="font-title-lg text-title-lg text-primary font-bold">Global Insight</span>
+                    <span class="px-3.5 py-1 text-xs font-bold uppercase tracking-widest rounded-full 
+                        {% if summary.overall_color == 'success' %}bg-secondary-container text-secondary
+                        {% elif summary.overall_color == 'warning' %}bg-tertiary-fixed-dim/20 text-on-tertiary-container
+                        {% else %}bg-error-container text-error{% endif %}">
+                        {{ summary.overall }}
+                    </span>
+                </div>
+                <div class="p-4 bg-surface-container-low rounded-xl border border-outline-variant text-body-md text-on-surface-variant">
+                    {{ summary.message }}
+                </div>
+            </div>
+            
+            <div class="flex gap-10 md:border-l border-outline-variant md:pl-10 items-center">
+                <div class="text-center">
+                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-1">Parameters</p>
+                    <p class="text-4xl font-black text-primary">{{ summary.total }}</p>
+                </div>
+                <div class="text-center">
+                    <p class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-1">Abnormal</p>
+                    <p class="text-4xl font-black {% if summary.abnormal > 0 %}text-error{% else %}text-secondary{% endif %}">
+                        {{ summary.abnormal }}
+                    </p>
+                </div>
+            </div>
+        </div>
 
-  <!-- Scroll Reveal Observer -->
-  <script>
-    const revealEls = document.querySelectorAll('.reveal');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry, index) => {
-        if (entry.isIntersecting) {
-            // Staggered reveal effect based on DOM index
-            setTimeout(() => {
-                entry.target.classList.add('visible');
-            }, index * 100);
-            observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    
-    revealEls.forEach(el => observer.observe(el));
-  </script>
+        <!-- Details Title -->
+        <h3 class="font-headline-md text-headline-md text-primary mb-6 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+            Parameter Breakdown
+        </h3>
+
+        {% if summary.total == 0 %}
+        <!-- Empty State -->
+        <div class="bg-surface-container-lowest rounded-xl p-12 text-center border border-outline-variant shadow-sm max-w-xl mx-auto">
+            <span class="material-symbols-outlined text-outline text-5xl mb-4">description_alert</span>
+            <h4 class="font-title-lg text-title-lg text-primary mb-2">No Parameters Extracted</h4>
+            <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                The image upload did not yield recognized metrics. Please verify image orientation, resolution, or type the raw parameters manually.
+            </p>
+            <a href="/upload-report" class="inline-block px-6 py-2.5 bg-primary text-on-primary font-bold rounded-lg hover:opacity-90 active:scale-95 transition-all">
+                Try Again
+            </a>
+        </div>
+        {% else %}
+        <!-- Grid list of results -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter">
+            {% for r in results %}
+            <div class="bg-surface-container-lowest rounded-xl p-6 border-l-4 border shadow-sm flex flex-col justify-between hover:scale-[1.01] transition-transform duration-200 reveal 
+                {% if r.status in ['High', 'Low'] %}border-l-error border-error-container/40
+                {% elif r.status == 'Borderline' %}border-l-tertiary-fixed-dim border-tertiary-fixed/20
+                {% else %}border-l-secondary border-secondary-container/20{% endif %}">
+                
+                <div>
+                    <div class="flex justify-between items-start mb-4">
+                        <h4 class="font-title-lg text-title-lg text-primary font-bold max-w-[70%] truncate" title="{{ r.name }}">{{ r.name }}</h4>
+                        <span class="px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded
+                            {% if r.status in ['High', 'Low'] %}bg-error-container text-error
+                            {% elif r.status == 'Borderline' %}bg-tertiary-fixed-dim/20 text-on-tertiary-container
+                            {% else %}bg-secondary-container text-secondary{% endif %}">
+                            {{ r.status }}
+                        </span>
+                    </div>
+
+                    <div class="mb-4">
+                        <span class="text-3xl font-black text-primary">{{ r.value }}</span>
+                        <span class="text-sm font-semibold text-on-surface-variant ml-1">{{ r.unit }}</span>
+                    </div>
+
+                    <div class="flex justify-between text-xs py-2 border-b border-outline-variant/30 mb-4">
+                        <span class="text-on-surface-variant">Reference Range</span>
+                        <strong class="text-primary">{{ r.normal_range }} {{ r.unit }}</strong>
+                    </div>
+                </div>
+
+                <!-- Guidance Blocks -->
+                <div class="space-y-3 mt-4">
+                    <div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-xs text-on-surface-variant">
+                        <span class="block font-bold text-primary uppercase tracking-wider text-[9px] mb-1">AI Interpretation</span>
+                        {{ r.explanation }}
+                    </div>
+                    <div class="bg-secondary-container/20 p-3 rounded-lg border border-secondary-container/30 text-xs text-on-surface-variant border-l-2 border-l-primary">
+                        <span class="block font-bold text-primary uppercase tracking-wider text-[9px] mb-1">Clinical Guidance</span>
+                        {{ r.suggestion }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</main>
+
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const revealEls = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('visible');
+                    }, index * 80);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.05 });
+        
+        revealEls.forEach(el => observer.observe(el));
+    });
+</script>
 </body>
 </html>

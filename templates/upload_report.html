@@ -1,461 +1,236 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="light" lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AI Medical Report Explainer — PredictoAI</title>
-  <meta name="description" content="Upload your medical report for an instant AI-powered explanation." />
-  
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  
-  <style>
-    /* ── TOKENS ──────────────────────────────────────── */
-    :root {
-      --bg:         #07070f;
-      --bg2:        #0e0e1a;
-      --surface:    rgba(255,255,255,0.04);
-      --surface-hi: rgba(255,255,255,0.07);
-      --border:     rgba(255,255,255,0.09);
-      --border-hi:  rgba(124,58,237,0.4);
-      --accent-p:   #7c3aed;
-      --accent-c:   #06b6d4;
-      --accent-g:   #10b981;
-      --danger:     #ef4444;
-      --warning:    #f59e0b;
-      --text:       #e8e8f5;
-      --text-muted: #7878a0;
-      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
-      --radius:     24px;
-      --radius-sm:  12px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      perspective: 1000px; /* For 3D Effects */
-    }
-
-    /* ── BLOBS ───────────────────────────────────────── */
-    .blob-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(140px);
-      opacity: 0.15;
-      animation: blobPulse 8s ease-in-out infinite alternate;
-      will-change: transform;
-    }
-    .blob-1 { width: 600px; height: 600px; background: #7c3aed; top: -180px; left: -100px; }
-    .blob-2 { width: 500px; height: 500px; background: #06b6d4; bottom: -120px; right: -80px; animation-delay: 3s; }
-    @keyframes blobPulse { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.15) translate(20px, 30px); } }
-
-    /* ── NAVBAR ──────────────────────────────────────── */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 40px;
-      backdrop-filter: blur(24px);
-      -webkit-backdrop-filter: blur(24px);
-      background: rgba(7,7,15,0.75);
-      border-bottom: 1px solid var(--border);
-      animation: navFadeDown 0.8s ease backwards;
-    }
-    @keyframes navFadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
-    
-    .nav-logo {
-      font-size: 19px;
-      font-weight: 800;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      text-decoration: none;
-      letter-spacing: -0.02em;
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
-    .nav-back {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.3s;
-    }
-    .nav-back:hover { color: var(--text); }
-    .nav-tag {
-      font-size: 11px;
-      color: var(--accent-p);
-      background: rgba(124,58,237,0.1);
-      border: 1px solid rgba(124,58,237,0.25);
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-    @media (max-width: 600px) { .navbar { padding: 14px 20px; } .nav-back span { display: none; } }
-
-    /* ── MAIN LAYOUT ─────────────────────────────────── */
-    main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 60px 20px;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* ── 3D UPLOAD CARD ─────────────────────────────── */
-    .upload-container {
-      width: 100%;
-      max-width: 680px;
-      perspective: 1200px;
-      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-    }
-    
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(40px) scale(0.96); }
-      to   { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .glass-card {
-      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 48px;
-      backdrop-filter: blur(24px);
-      box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-      transform-style: preserve-3d;
-      transition: border-color 0.4s ease, box-shadow 0.4s ease;
-      position: relative;
-    }
-    
-    /* Animated Gradient Border Wrap */
-    .glass-card::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: calc(var(--radius) + 1px);
-      background: linear-gradient(135deg, var(--accent-p), transparent 40%, transparent 60%, var(--accent-c));
-      z-index: -1;
-      opacity: 0;
-      transition: opacity 0.5s ease;
-      animation: rotateGrad 6s linear infinite;
-    }
-    .glass-card:hover::before { opacity: 1; }
-    
-    @keyframes rotateGrad { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
-
-    /* Header */
-    .card-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 20px;
-      margin-bottom: 36px;
-      transform: translateZ(30px); /* 3D pop */
-    }
-    .card-icon {
-      width: 60px;
-      height: 60px;
-      border-radius: 16px;
-      background: var(--grad);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      flex-shrink: 0;
-      box-shadow: 0 0 30px rgba(6,182,212,0.4);
-      position: relative;
-    }
-    .card-icon::after {
-      content: ''; position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 15px rgba(255,255,255,0.4); pointer-events: none;
-    }
-    .card-title {
-      font-size: 28px;
-      font-weight: 800;
-      margin-bottom: 6px;
-      letter-spacing: -0.02em;
-      color: #fff;
-    }
-    .card-title span {
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .card-subtitle {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    /* Flashes */
-    .flash-container { transform: translateZ(20px); margin-bottom: 24px; }
-    .flash {
-      padding: 14px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: slideDownFlash 0.4s ease;
-    }
-    .flash.error { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
-    @keyframes slideDownFlash { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
-
-    /* ── 3D DRAG AREA ────────────────────────────────── */
-    .drop-area {
-      position: relative;
-      border: 2px dashed rgba(255,255,255,0.15);
-      border-radius: var(--radius-sm);
-      padding: 60px 40px;
-      background: rgba(0,0,0,0.2);
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-      transform: translateZ(40px);
-      box-shadow: inset 0 0 0 0 rgba(6, 182, 212, 0);
-    }
-    .drop-area:hover, .drop-area.dragover {
-      border-color: var(--accent-c);
-      background: rgba(6, 182, 212, 0.04);
-      box-shadow: inset 0 0 40px rgba(6, 182, 212, 0.1), 0 20px 40px rgba(0,0,0,0.3);
-      transform: translateZ(50px) scale(1.02);
-    }
-    
-    /* Scanner animation effect on hover */
-    .drop-area::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 100%;
-      background: linear-gradient(to bottom, transparent, rgba(6,182,212,0.1), transparent);
-      transform: translateY(-100%);
-      transition: transform 0.5s;
-      pointer-events: none;
-    }
-    .drop-area:hover::before { animation: scanLine 2s linear infinite; }
-    @keyframes scanLine { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
-
-    .drop-icon-wrap {
-      width: 80px; height: 80px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 20px;
-      font-size: 36px;
-      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .drop-area:hover .drop-icon-wrap { transform: scale(1.1) rotate(-5deg); background: rgba(6,182,212,0.1); border-color: var(--accent-c); }
-    
-    .drop-label { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
-    .drop-sublabel { font-size: 13px; color: var(--text-muted); }
-    .file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; z-index: 10; }
-
-    /* ── FILE SELECTED ───────────────────────────────── */
-    .file-selected {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(16,185,129,0.05);
-      border: 1px solid rgba(16,185,129,0.3);
-      border-radius: var(--radius-sm);
-      padding: 20px 24px;
-      transform: translateZ(40px);
-      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    @keyframes popIn { from { opacity: 0; transform: translateZ(40px) scale(0.9); } to { opacity: 1; transform: translateZ(40px) scale(1); } }
-    
-    .file-info { display: flex; align-items: center; gap: 16px; }
-    .file-icon { font-size: 32px; filter: drop-shadow(0 0 10px rgba(16,185,129,0.5)); }
-    .file-name { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-    .file-meta { font-size: 12px; color: #34d399; font-weight: 500;}
-    
-    .remove-file {
-      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5;
-      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
-      transition: all 0.2s;
-    }
-    .remove-file:hover { background: var(--danger); color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(239,68,68,0.4); }
-
-    /* ── BUTTON ──────────────────────────────────────── */
-    .btn-submit {
-      width: 100%;
-      padding: 18px;
-      font-size: 16px;
-      font-weight: 700;
-      border-radius: var(--radius-sm);
-      background: var(--grad);
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 10px 30px rgba(124,58,237,0.3);
-      margin-top: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      transform: translateZ(30px);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-      position: relative;
-      overflow: hidden;
-    }
-    .btn-submit::after {
-      content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,0.2), transparent); opacity: 0; transition: opacity 0.3s;
-    }
-    .btn-submit:hover:not(:disabled) {
-      transform: translateZ(40px) translateY(-2px);
-      box-shadow: 0 15px 40px rgba(124,58,237,0.5);
-    }
-    .btn-submit:hover::after { opacity: 1; }
-    .btn-submit:disabled {
-      background: rgba(255,255,255,0.05); color: var(--text-muted); box-shadow: none; cursor: not-allowed; border: 1px solid var(--border);
-    }
-    
-    /* Spinner */
-    .spinner {
-      display: none;
-      width: 20px; height: 20px;
-      border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.8s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── Text Input ────────────────────────────────── */
-    .divider {
-      display: flex; align-items: center; text-align: center; margin: 24px 0; color: var(--text-muted); font-size: 13px; font-weight: 600;
-    }
-    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px dashed rgba(255,255,255,0.1); }
-    .divider span { padding: 0 16px; }
-
-    .text-input {
-      width: 100%; height: 120px; background: rgba(0,0,0,0.2); border: 1px solid var(--border);
-      border-radius: var(--radius-sm); padding: 16px; color: var(--text); font-family: inherit;
-      font-size: 14px; resize: vertical; transition: border-color 0.3s;
-    }
-    .text-input:focus { outline: none; border-color: var(--accent-p); background: rgba(124,58,237,0.05); }
-    .text-input::placeholder { color: var(--text-muted); }
-
-    /* ── FOOTER ──────────────────────────────────────── */
-    footer {
-      position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 24px 40px;
-      font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
-    }
-    @media (max-width: 600px) { footer { padding: 16px; } }
-  </style>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>AI Medical Report Explainer | MediPredict AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed": "#002111",
+                "on-primary": "#ffffff",
+                "error-container": "#ffdad6",
+                "primary-fixed": "#d6e3ff",
+                "on-secondary": "#ffffff",
+                "on-surface": "#181c1e",
+                "surface-bright": "#f7fafc",
+                "primary": "#002045",
+                "on-secondary-fixed-variant": "#005231",
+                "surface-dim": "#d7dadc",
+                "surface-container-highest": "#e0e3e5",
+                "on-tertiary-container": "#cb9524",
+                "tertiary-fixed": "#ffdeaa",
+                "secondary-fixed-dim": "#83d8a6",
+                "surface-tint": "#455f88",
+                "secondary": "#0a6c44",
+                "on-secondary-container": "#167249",
+                "background": "#f7fafc",
+                "tertiary-fixed-dim": "#f8bc4b",
+                "inverse-primary": "#adc7f7",
+                "primary-container": "#1a365d",
+                "surface-variant": "#e0e3e5",
+                "on-tertiary-fixed": "#271900",
+                "on-primary-fixed-variant": "#2d476f",
+                "on-error": "#ffffff",
+                "secondary-container": "#9ff5c1",
+                "on-surface-variant": "#43474e",
+                "on-primary-fixed": "#001b3c",
+                "secondary-fixed": "#9ff5c1",
+                "tertiary": "#2d1d00",
+                "surface": "#f7fafc",
+                "surface-container-lowest": "#ffffff",
+                "outline": "#74777f",
+                "on-background": "#181c1e",
+                "tertiary-container": "#493100",
+                "on-primary-container": "#86a0cd",
+                "on-error-container": "#93000a",
+                "inverse-on-surface": "#eef1f3",
+                "inverse-surface": "#2d3133",
+                "outline-variant": "#c4c6cf",
+                "on-tertiary": "#ffffff",
+                "error": "#ba1a1a",
+                "primary-fixed-dim": "#adc7f7",
+                "on-tertiary-fixed-variant": "#5f4100",
+                "surface-container-high": "#e5e9eb",
+                "surface-container": "#ebeef0",
+                "surface-container-low": "#f1f4f6"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "margin-mobile": "16px",
+                "container-max": "1440px",
+                "stack-md": "16px",
+                "gutter": "24px",
+                "margin-desktop": "40px",
+                "unit": "8px"
+            },
+            "fontFamily": {
+                "headline-lg-mobile": ["Inter"],
+                "label-sm": ["Inter"],
+                "body-lg": ["Inter"],
+                "headline-md": ["Inter"],
+                "body-md": ["Inter"],
+                "display-lg": ["Inter"],
+                "title-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafc; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(196, 198, 207, 0.3); }
+        .dragover { background-color: rgba(10, 108, 68, 0.05) !important; border-color: #0a6c44 !important; }
+    </style>
 </head>
-<body>
+<body class="bg-background text-on-background">
 
-  <!-- Background Blobs -->
-  <div class="blob-bg" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-  </div>
-
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <a href="/" class="nav-logo">PredictoAI®</a>
-    <div class="nav-actions">
-      <span class="nav-tag">AI OCR Engine</span>
-      <a href="/predict-page" class="nav-back"><span>← Disease Predictor</span></a>
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-lg z-50">
+    <div class="px-6 mb-10">
+        <a href="/">
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">MediPredict AI</h1>
+        </a>
+        <p class="font-label-md text-label-md text-on-surface-variant">Precision Diagnostics</p>
     </div>
-  </nav>
+    <nav class="flex-1 space-y-1 px-3">
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-label-md text-label-md">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/predict-page">
+            <span class="material-symbols-outlined">medical_services</span>
+            <span class="font-label-md text-label-md">Diagnostic Center</span>
+        </a>
+        <!-- ACTIVE TAB -->
+        <a class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-r-4 border-primary bg-secondary-container/30 transition-transform duration-150 scale-95" href="/upload-report">
+            <span class="material-symbols-outlined">analytics</span>
+            <span class="font-label-md text-label-md">Analysis Reports</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/trends">
+            <span class="material-symbols-outlined">trending_up</span>
+            <span class="font-label-md text-label-md">Health Trends</span>
+        </a>
+    </nav>
+    <div class="px-6 mb-8">
+        <a href="/predict-page" class="block w-full text-center py-3 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold shadow-md hover:opacity-90 transition-opacity">
+            New Consultation
+        </a>
+    </div>
+</aside>
 
-  <!-- MAIN -->
-  <main>
-    <div class="upload-container">
-      <div class="glass-card" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15">
-        
-        <div class="card-header">
-          <div class="card-icon">📄</div>
-          <div>
-            <h1 class="card-title">Medical <span>Report Explainer</span></h1>
-            <p class="card-subtitle">Upload your unstructured lab tests or blood work. Our AI vision model extracts raw parameters and translates them into understandable human insights.</p>
-          </div>
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-40 bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center h-16 px-margin-desktop">
+        <h2 class="font-title-lg text-title-lg font-black text-primary">Lab Report Analysis</h2>
+        <div class="flex items-center gap-6">
+            <span class="bg-primary-fixed text-primary px-3 py-1 rounded-full font-label-sm text-label-sm">AI OCR Engine</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="max-w-4xl mx-auto p-margin-desktop">
+        <!-- Explanatory Header -->
+        <div class="mb-stack-lg">
+            <h2 class="font-headline-lg text-headline-lg text-primary">Unstructured Lab Report Explainer</h2>
+            <p class="font-body-lg text-body-lg text-on-surface-variant mt-2">
+                Upload your medical scan, panel tests, or copy-paste clinical transcripts. Our OCR and Natural Language Processing pipelines extract key physiological indices and generate clean medical explainers.
+            </p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
-            <div class="flash-container">
+            <div class="mb-6 space-y-2">
               {% for category, message in messages %}
-                <div class="flash {{ category }}">
-                  <span>⚠️</span> {{ message }}
+                <div class="flex items-center gap-3 p-4 bg-error-container text-on-error-container rounded-xl border border-error/15">
+                  <span class="material-symbols-outlined text-error">warning</span>
+                  <span class="text-sm font-medium">{{ message }}</span>
                 </div>
               {% endfor %}
             </div>
           {% endif %}
         {% endwith %}
 
-        <form id="uploadForm" action="/upload-report" method="POST" enctype="multipart/form-data">
-          
-          <div class="drop-area" id="dropArea">
-            <input type="file" name="report_file" id="fileInput" class="file-input" accept=".pdf,.png,.jpg,.jpeg">
-            <div class="drop-icon-wrap"><span class="drop-icon">☁️</span></div>
-            <div class="drop-label">Drag & Drop or Click to Upload</div>
-            <div class="drop-sublabel">PDF, PNG, JPG (High Resolution Recommended)</div>
-          </div>
+        <!-- Form Panel -->
+        <div class="bg-surface-container-lowest rounded-xl shadow-lg border border-outline-variant p-8">
+            <form id="uploadForm" action="/upload-report" method="POST" enctype="multipart/form-data" class="space-y-8">
+                
+                <!-- Drop Area -->
+                <div id="dropArea" class="border-2 border-dashed border-outline-variant rounded-xl p-12 flex flex-col items-center justify-center transition-all hover:bg-surface-container-low cursor-pointer relative group">
+                    <input type="file" name="report_file" id="fileInput" class="absolute inset-0 opacity-0 cursor-pointer" accept=".pdf,.png,.jpg,.jpeg"/>
+                    <div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                        <span class="material-symbols-outlined text-primary text-3xl">cloud_upload</span>
+                    </div>
+                    <h4 class="font-title-lg text-title-lg text-on-surface mb-2">Drag &amp; Drop lab report file here</h4>
+                    <p class="font-body-md text-body-md text-on-surface-variant text-center max-w-sm">Support for PDF, PNG, JPG files. High resolution recommended.</p>
+                </div>
 
-          <div class="file-selected" id="fileSelected">
-            <div class="file-info">
-              <span class="file-icon">✨</span>
-              <div>
-                <div class="file-name" id="fileNameDisplay">report.pdf</div>
-                <div class="file-meta">Ready for AI Analysis</div>
-              </div>
-            </div>
-            <button type="button" class="remove-file" id="removeBtn">Discard</button>
-          </div>
+                <!-- File Selected State -->
+                <div id="fileSelected" class="hidden items-center justify-between p-4 bg-secondary-container text-on-secondary-container rounded-xl border border-secondary/20">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-secondary text-2xl">verified</span>
+                        <div>
+                            <p id="fileNameDisplay" class="font-label-md text-label-md font-bold text-primary">report.pdf</p>
+                            <p class="text-xs text-on-secondary-container">Ready for OCR Extraction</p>
+                        </div>
+                    </div>
+                    <button type="button" id="removeBtn" class="text-xs font-bold uppercase tracking-widest px-3 py-1 bg-surface-container-lowest hover:bg-surface-container-high rounded text-primary transition-colors">
+                        Discard
+                    </button>
+                </div>
 
-          <div class="divider"><span>OR</span></div>
-          <textarea name="report_text" id="reportText" class="text-input" placeholder="Paste your raw medical report text here instead of uploading a file..."></textarea>
+                <div class="flex items-center text-center text-xs font-bold uppercase tracking-widest text-outline-variant">
+                    <div class="flex-1 border-t border-outline-variant"></div>
+                    <span class="px-4">OR</span>
+                    <div class="flex-1 border-t border-outline-variant"></div>
+                </div>
 
-          <button type="submit" class="btn-submit" id="submitBtn" disabled>
-            <span class="spinner" id="spinner"></span>
-            <span id="btnText">Initiate Scan</span>
-          </button>
-        </form>
+                <!-- Text Area Input -->
+                <div class="space-y-2">
+                    <label class="font-label-md text-label-md text-on-surface-variant">Paste Report Transcript Text</label>
+                    <textarea name="report_text" id="reportText" rows="6" class="w-full px-4 py-3 bg-surface-container-low border border-outline-variant rounded-xl font-body-md text-body-md focus:ring-2 focus:ring-primary" placeholder="Hemoglobin 14.2 g/dL, WBC 6.8 x10^3/uL, Platelets 140,000/uL..."></textarea>
+                </div>
 
-      </div>
+                <!-- Submit Button -->
+                <button type="submit" id="submitBtn" disabled class="w-full py-4 bg-outline-variant text-on-surface-variant rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-2 transition-all cursor-not-allowed">
+                    <span id="submitSpinner" class="hidden animate-spin material-symbols-outlined">progress_activity</span>
+                    <span id="btnText">Ready for Processing</span>
+                </button>
+
+            </form>
+        </div>
     </div>
-  </main>
+</main>
 
-  <footer>
-    <span>© 2025 PredictoAI · Vision Pipeline</span>
-    <span>Powered by Tesseract & NLP</span>
-  </footer>
-
-  <!-- Vanilla Tilt for 3D Interaction -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
-  
-  <script>
+<script>
     const fileInput = document.getElementById('fileInput');
     const dropArea = document.getElementById('dropArea');
     const fileSelected = document.getElementById('fileSelected');
@@ -463,71 +238,77 @@
     const removeBtn = document.getElementById('removeBtn');
     const uploadForm = document.getElementById('uploadForm');
     const submitBtn = document.getElementById('submitBtn');
-    const spinner = document.getElementById('spinner');
+    const submitSpinner = document.getElementById('submitSpinner');
     const btnText = document.getElementById('btnText');
     const reportText = document.getElementById('reportText');
 
-    // Drag interactions
-    ['dragenter', 'dragover'].forEach(eventName => {
-      fileInput.addEventListener(eventName, () => dropArea.classList.add('dragover'), false)
+    // Drag and drop states
+    ['dragenter', 'dragover'].forEach(name => {
+        dropArea.addEventListener(name, (e) => {
+            e.preventDefault();
+            dropArea.classList.add('dragover');
+        });
     });
-    ['dragleave', 'drop'].forEach(eventName => {
-      fileInput.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false)
+    ['dragleave', 'drop'].forEach(name => {
+        dropArea.addEventListener(name, (e) => {
+            e.preventDefault();
+            dropArea.classList.remove('dragover');
+        });
     });
 
-    // Handle Selection
     fileInput.addEventListener('change', function() {
-      if (this.files && this.files.length > 0) {
-        fileNameDisplay.textContent = this.files[0].name;
-        dropArea.style.display = 'none';
-        fileSelected.style.display = 'flex';
-        submitBtn.disabled = false;
-        submitBtn.style.background = "var(--grad)";
-        btnText.textContent = "Commence AI Analysis";
-        reportText.style.opacity = '0.4';
-      }
+        if (this.files && this.files.length > 0) {
+            fileNameDisplay.textContent = this.files[0].name;
+            dropArea.classList.add('hidden');
+            fileSelected.classList.remove('hidden');
+            fileSelected.classList.add('flex');
+            
+            enableSubmit("Commence AI Analysis");
+            reportText.opacity = '0.5';
+        }
     });
 
-    // Handle Direct Text Input
     reportText.addEventListener('input', function() {
-      if (this.value.trim().length > 5) {
+        if (this.value.trim().length > 5) {
+            enableSubmit("Analyze Text Transcript");
+            dropArea.classList.add('opacity-40');
+        } else if (!fileInput.value) {
+            disableSubmit();
+            dropArea.classList.remove('opacity-40');
+        }
+    });
+
+    removeBtn.addEventListener('click', function() {
+        fileInput.value = '';
+        dropArea.classList.remove('hidden');
+        fileSelected.classList.add('hidden');
+        fileSelected.classList.remove('flex');
+        
+        if (reportText.value.trim().length > 5) {
+            enableSubmit("Analyze Text Transcript");
+        } else {
+            disableSubmit();
+        }
+        reportText.opacity = '1';
+    });
+
+    function enableSubmit(text) {
         submitBtn.disabled = false;
-        submitBtn.style.background = "var(--grad)";
-        btnText.textContent = "Analyze Text";
-        dropArea.style.opacity = '0.4';
-      } else if (!fileInput.value) {
+        submitBtn.className = "w-full py-4 bg-primary text-on-primary rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-2 hover:opacity-90 active:scale-95 transition-all shadow-md cursor-pointer";
+        btnText.textContent = text;
+    }
+
+    function disableSubmit() {
         submitBtn.disabled = true;
-        submitBtn.style.background = "";
-        btnText.textContent = "Initiate Scan";
-        dropArea.style.opacity = '1';
-      }
-    });
+        submitBtn.className = "w-full py-4 bg-outline-variant text-on-surface-variant rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-2 transition-all cursor-not-allowed";
+        btnText.textContent = "Ready for Processing";
+    }
 
-    // Remove file
-    removeBtn.addEventListener('click', function(e) {
-      e.preventDefault();
-      fileInput.value = '';
-      dropArea.style.display = 'block';
-      fileSelected.style.display = 'none';
-      submitBtn.disabled = (reportText.value.trim().length <= 5);
-      if (!submitBtn.disabled) btnText.textContent = "Analyze Text";
-      submitBtn.style.background = submitBtn.disabled ? "" : "var(--grad)";
-      reportText.style.opacity = '1';
+    uploadForm.addEventListener('submit', function() {
+        submitBtn.disabled = true;
+        submitSpinner.classList.remove('hidden');
+        btnText.textContent = "OCR Explainer Pipeline Executing...";
     });
-
-    // Form submission
-    uploadForm.addEventListener('submit', function(e) {
-      if(fileInput.files.length === 0 && reportText.value.trim().length === 0) {
-        e.preventDefault();
-        return;
-      }
-      submitBtn.disabled = true;
-      removeBtn.style.display = 'none';
-      spinner.style.display = 'block';
-      btnText.textContent = 'Processing Explainer Engine...';
-      const meta = document.querySelector('.file-meta');
-      if (meta) meta.textContent = "Extracting knowledge graphs...";
-    });
-  </script>
+</script>
 </body>
 </html>

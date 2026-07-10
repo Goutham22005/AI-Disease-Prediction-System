@@ -1,933 +1,877 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="light" lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Predict Disease — PredictoAI</title>
-  <meta name="description" content="Select your symptoms and get an instant AI-powered disease prediction with confidence score." />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    /* ── TOKENS ──────────────────────────────────────── */
-    :root {
-      --bg:         #07070f;
-      --bg2:        #0e0e1a;
-      --surface:    rgba(255,255,255,0.04);
-      --surface-hi: rgba(255,255,255,0.07);
-      --border:     rgba(255,255,255,0.09);
-      --border-hi:  rgba(124,58,237,0.4);
-      --accent-p:   #7c3aed;
-      --accent-c:   #06b6d4;
-      --accent-g:   #10b981;
-      --danger:     #ef4444;
-      --warning:    #f59e0b;
-      --text:       #e8e8f5;
-      --text-muted: #7878a0;
-      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
-      --radius:     20px;
-      --radius-sm:  12px;
-    }
-
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-    }
-
-    /* ── BLOBS ───────────────────────────────────────── */
-    .blob-bg {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .blob {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.14;
-      animation: blobPulse 8s ease-in-out infinite alternate;
-    }
-    .blob-1 { width: 500px; height: 500px; background: #7c3aed; top: -180px; left: -100px; }
-    .blob-2 { width: 400px; height: 400px; background: #06b6d4; bottom: -120px; right: -80px; animation-delay: 3s; }
-    @keyframes blobPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
-
-    /* ── NAVBAR ──────────────────────────────────────── */
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 40px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: rgba(7,7,15,0.8);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      font-size: 18px;
-      font-weight: 800;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .nav-back {
-      font-size: 13px;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: color 0.2s;
-    }
-    .nav-back:hover { color: var(--text); }
-    .nav-tag {
-      font-size: 11px;
-      color: var(--accent-c);
-      background: rgba(6,182,212,0.1);
-      border: 1px solid rgba(6,182,212,0.2);
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-    @media (max-width: 600px) { .navbar { padding: 12px 16px; } }
-
-    /* ── MAIN LAYOUT ─────────────────────────────────── */
-    main {
-      flex: 1;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 40px 20px 60px;
-      position: relative;
-      z-index: 1;
-    }
-
-    /* ── CONNECTION BANNER ───────────────────────────── */
-    .conn-banner {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      background: rgba(239,68,68,0.1);
-      border: 1px solid rgba(239,68,68,0.3);
-      border-radius: var(--radius-sm);
-      padding: 12px 16px;
-      margin-bottom: 20px;
-      font-size: 13px;
-      color: #fca5a5;
-    }
-    .conn-banner.show { display: flex; }
-    .conn-banner-icon { font-size: 16px; }
-
-    /* ── PREDICTION CARD ─────────────────────────────── */
-    .card {
-      width: 100%;
-      max-width: 660px;
-    }
-    .glass-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 36px 36px 32px;
-      backdrop-filter: blur(16px);
-    }
-    .card-header {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .card-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: var(--grad);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      flex-shrink: 0;
-      box-shadow: 0 0 24px rgba(124,58,237,0.4);
-    }
-    .card-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .card-subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-      animation: pulse 2s infinite;
-    }
-    .status-dot.offline { background: var(--danger); animation: none; }
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50%       { opacity: 0.4; }
-    }
-    .status-text { font-size: 12px; color: var(--text-muted); }
-
-    /* ── SYMPTOM PICKER ──────────────────────────────── */
-    .picker-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .picker-count { font-weight: 400; color: var(--text-muted); font-size: 12px; }
-    .picker-wrapper {
-      position: relative;
-      margin-bottom: 16px;
-    }
-    .picker-input-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface-hi);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 14px;
-      transition: border-color 0.2s;
-    }
-    .picker-input-row:focus-within {
-      border-color: var(--accent-p);
-      box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
-    }
-    .picker-search-icon { font-size: 16px; color: var(--text-muted); flex-shrink: 0; }
-    #symptom-search {
-      flex: 1;
-      background: none;
-      border: none;
-      outline: none;
-      font-family: inherit;
-      font-size: 14px;
-      color: var(--text);
-    }
-    #symptom-search::placeholder { color: var(--text-muted); }
-    .picker-clear-all {
-      font-size: 12px;
-      color: var(--accent-p);
-      cursor: pointer;
-      white-space: nowrap;
-      background: none;
-      border: none;
-      font-family: inherit;
-    }
-    .picker-clear-all:hover { text-decoration: underline; }
-
-    /* Dropdown */
-    .dropdown {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0; right: 0;
-      background: #13131f;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      max-height: 240px;
-      overflow-y: auto;
-      z-index: 50;
-      display: none;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    }
-    .dropdown.open { display: block; }
-    .dropdown-item {
-      padding: 10px 16px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.15s;
-      border-top: 1px solid transparent;
-    }
-    .dropdown-item:hover, .dropdown-item.active {
-      background: rgba(124,58,237,0.12);
-      color: #c4b5fd;
-    }
-    .dropdown-item.selected { color: var(--text-muted); pointer-events: none; }
-    .dropdown-empty {
-      padding: 14px 16px;
-      font-size: 13px;
-      color: var(--text-muted);
-      text-align: center;
-    }
-    .dropdown::-webkit-scrollbar { width: 4px; }
-    .dropdown::-webkit-scrollbar-track { background: transparent; }
-    .dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-
-    /* Tags */
-    .tags-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      min-height: 4px;
-    }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(124,58,237,0.15);
-      border: 1px solid rgba(124,58,237,0.3);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #c4b5fd;
-      animation: tagIn 0.2s ease;
-    }
-    @keyframes tagIn {
-      from { opacity: 0; transform: scale(0.85); }
-      to   { opacity: 1; transform: scale(1); }
-    }
-    .tag-remove {
-      cursor: pointer;
-      font-size: 14px;
-      color: rgba(196,181,253,0.6);
-      line-height: 1;
-      background: none;
-      border: none;
-      font-family: inherit;
-      padding: 0;
-    }
-    .tag-remove:hover { color: #c4b5fd; }
-
-    /* ── PREDICT BUTTON ──────────────────────────────── */
-    .btn-predict {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      padding: 15px;
-      border-radius: var(--radius-sm);
-      background: var(--grad);
-      border: none;
-      font-family: inherit;
-      font-size: 15px;
-      font-weight: 600;
-      color: #fff;
-      cursor: pointer;
-      margin-top: 24px;
-      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
-      box-shadow: 0 0 30px rgba(124,58,237,0.35);
-    }
-    .btn-predict:hover:not(:disabled) {
-      opacity: 0.88;
-      transform: translateY(-1px);
-      box-shadow: 0 0 50px rgba(124,58,237,0.5);
-    }
-    .btn-predict:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-    .spinner {
-      width: 16px;
-      height: 16px;
-      border: 2px solid rgba(255,255,255,0.3);
-      border-top-color: #fff;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    /* ── RESULT CARD ─────────────────────────────────── */
-    .result-card {
-      margin-top: 24px;
-      background: var(--surface-hi);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 24px;
-      display: none;
-      animation: slideIn 0.35s ease;
-    }
-    .result-card.show { display: block; }
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-    .result-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    .result-disease {
-      font-size: 22px;
-      font-weight: 800;
-      background: var(--grad);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      letter-spacing: -0.02em;
-    }
-    .confidence-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-    .badge-high { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
-    .badge-med  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
-    .badge-low  { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
-
-    /* Confidence bar */
-    .conf-label {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-    }
-    .conf-bar-track {
-      height: 6px;
-      background: rgba(255,255,255,0.07);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
-    .conf-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: var(--grad);
-      width: 0%;
-      transition: width 0.8s cubic-bezier(0.25,0.8,0.25,1);
-    }
-
-    /* ── RULE ALERT ──────────────────────────────────────── */
-    .rule-alert {
-      display: none;
-      gap: 10px;
-      align-items: flex-start;
-      background: rgba(239,68,68,0.08);
-      border: 1px solid rgba(239,68,68,0.35);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 12px;
-      color: #fca5a5;
-      line-height: 1.6;
-      margin-bottom: 16px;
-    }
-    .rule-alert.show { display: flex; }
-    .rule-alert-icon { font-size: 18px; flex-shrink: 0; }
-
-    /* ── TOP-3 SECTION ───────────────────────────────────── */
-    .top3-section { margin-bottom: 20px; }
-    .top3-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-    .top3-list { display: flex; flex-direction: column; gap: 10px; }
-    .top3-item { display: flex; flex-direction: column; gap: 5px; }
-    .top3-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .top3-rank {
-      width: 22px; height: 22px;
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 700; flex-shrink: 0;
-    }
-    .rank-1 { background: rgba(124,58,237,0.25); color: #c4b5fd; }
-    .rank-2 { background: rgba(6,182,212,0.15);  color: #67e8f9; }
-    .rank-3 { background: rgba(255,255,255,0.07); color: var(--text-muted); }
-    .top3-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
-    .top3-pct  { font-size: 12px; font-weight: 600; color: var(--text-muted); min-width: 38px; text-align: right; }
-    .top3-bar-track { height: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
-    .top3-bar-fill  { height: 100%; border-radius: 999px; width: 0%; transition: width 0.9s cubic-bezier(0.25,0.8,0.25,1); }
-    .fill-1 { background: linear-gradient(90deg, #7c3aed, #06b6d4); }
-    .fill-2 { background: linear-gradient(90deg, #06b6d4, #10b981); }
-    .fill-3 { background: rgba(255,255,255,0.2); }
-
-    /* ── ADVICE BLOCK ────────────────────────────────────── */
-    .advice-block {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      background: rgba(16,185,129,0.06);
-      border: 1px solid rgba(16,185,129,0.2);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 12px;
-      color: #6ee7b7;
-      line-height: 1.6;
-      margin-bottom: 14px;
-    }
-    .advice-icon { font-size: 16px; flex-shrink: 0; }
-
-    /* Disclaimer */
-    .disclaimer {
-      display: flex;
-      gap: 10px;
-      align-items: flex-start;
-      background: rgba(245,158,11,0.07);
-      border: 1px solid rgba(245,158,11,0.2);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      font-size: 12px;
-      color: #d4a017;
-      line-height: 1.6;
-    }
-    .disclaimer-icon { font-size: 16px; flex-shrink: 0; }
-
-    /* ── DIVIDER ─────────────────────────────────────── */
-    .divider {
-      height: 1px;
-      background: var(--border);
-      margin: 28px 0;
-    }
-
-    /* ── FOOTER ──────────────────────────────────────── */
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      padding: 20px 40px;
-      font-size: 12px;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    @media (max-width: 600px) { footer { padding: 16px; } }
-
-    @media (max-width: 500px) {
-      .glass-card { padding: 24px 18px; }
-      .result-row { flex-direction: column; }
-    }
-  </style>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Diagnostic Input Center | MediPredict AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed": "#002111",
+                "on-primary": "#ffffff",
+                "error-container": "#ffdad6",
+                "primary-fixed": "#d6e3ff",
+                "on-secondary": "#ffffff",
+                "on-surface": "#181c1e",
+                "surface-bright": "#f7fafc",
+                "primary": "#002045",
+                "on-secondary-fixed-variant": "#005231",
+                "surface-dim": "#d7dadc",
+                "surface-container-highest": "#e0e3e5",
+                "on-tertiary-container": "#cb9524",
+                "tertiary-fixed": "#ffdeaa",
+                "secondary-fixed-dim": "#83d8a6",
+                "surface-tint": "#455f88",
+                "secondary": "#0a6c44",
+                "on-secondary-container": "#167249",
+                "background": "#f7fafc",
+                "tertiary-fixed-dim": "#f8bc4b",
+                "inverse-primary": "#adc7f7",
+                "primary-container": "#1a365d",
+                "surface-variant": "#e0e3e5",
+                "on-tertiary-fixed": "#271900",
+                "on-primary-fixed-variant": "#2d476f",
+                "on-error": "#ffffff",
+                "secondary-container": "#9ff5c1",
+                "on-surface-variant": "#43474e",
+                "on-primary-fixed": "#001b3c",
+                "secondary-fixed": "#9ff5c1",
+                "tertiary": "#2d1d00",
+                "surface": "#f7fafc",
+                "surface-container-lowest": "#ffffff",
+                "outline": "#74777f",
+                "on-background": "#181c1e",
+                "tertiary-container": "#493100",
+                "on-primary-container": "#86a0cd",
+                "on-error-container": "#93000a",
+                "inverse-on-surface": "#eef1f3",
+                "inverse-surface": "#2d3133",
+                "outline-variant": "#c4c6cf",
+                "on-tertiary": "#ffffff",
+                "error": "#ba1a1a",
+                "primary-fixed-dim": "#adc7f7",
+                "on-tertiary-fixed-variant": "#5f4100",
+                "surface-container-high": "#e5e9eb",
+                "surface-container": "#ebeef0",
+                "surface-container-low": "#f1f4f6"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "margin-mobile": "16px",
+                "container-max": "1440px",
+                "stack-md": "16px",
+                "gutter": "24px",
+                "margin-desktop": "40px",
+                "unit": "8px"
+            },
+            "fontFamily": {
+                "headline-lg-mobile": ["Inter"],
+                "label-sm": ["Inter"],
+                "body-lg": ["Inter"],
+                "headline-md": ["Inter"],
+                "body-md": ["Inter"],
+                "display-lg": ["Inter"],
+                "title-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7fafc; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .step-active { color: #002045; font-weight: 700; border-bottom: 2px solid #002045; }
+        .glass-panel { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(196, 198, 207, 0.3); }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #002045; box-shadow: 0 0 0 2px rgba(0, 32, 69, 0.1); }
+        .dropdown-item.active { background-color: rgba(0, 32, 69, 0.05); }
+    </style>
 </head>
-<body>
+<body class="bg-background text-on-background">
 
-  <!-- Background blobs -->
-  <div class="blob-bg" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-  </div>
-
-  <!-- NAVBAR -->
-  <nav class="navbar">
-    <div class="nav-logo">PredictoAI®</div>
-    <div style="display:flex;align-items:center;gap:16px;">
-      <a href="/upload-report" class="nav-back">📄 OCR Report</a>
-      <span class="nav-tag">Random Forest Model</span>
-      <a href="/" class="nav-back">← Back to Home</a>
+<!-- Sidebar -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-low border-r border-outline-variant flex flex-col py-stack-lg z-50">
+    <div class="px-6 mb-10">
+        <a href="/">
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">MediPredict AI</h1>
+        </a>
+        <p class="font-label-md text-label-md text-on-surface-variant">Precision Diagnostics</p>
     </div>
-  </nav>
-
-  <!-- MAIN -->
-  <main>
-    <div class="card">
-
-      <!-- Connection error banner -->
-      <div class="conn-banner" id="conn-banner">
-        <span class="conn-banner-icon">⚡</span>
-        <span>
-          Cannot connect to the API. Make sure the backend is running:
-          <code style="background:rgba(239,68,68,0.15);padding:2px 6px;border-radius:4px;font-size:12px;">python api.py</code>
-        </span>
-      </div>
-
-      <!-- Prediction Card -->
-      <div class="glass-card">
-
-        <!-- Header -->
-        <div class="card-header">
-          <div class="card-icon">🧬</div>
-          <div>
-            <div class="card-title">Run a Prediction</div>
-            <div class="card-subtitle">Search and select symptoms you're experiencing, then click Predict.</div>
-            <div class="status-row">
-              <div class="status-dot" id="status-dot"></div>
-              <span class="status-text" id="status-text">Connecting to model…</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <!-- Symptom Picker -->
-        <div class="picker-label">
-          <span>Symptoms <span id="selected-count" class="picker-count">(0 selected)</span></span>
-          <button class="picker-clear-all" id="clear-all-btn" style="display:none" onclick="clearAll()">Clear all</button>
-        </div>
-
-        <div class="picker-wrapper">
-          <div class="picker-input-row">
-            <span class="picker-search-icon">🔍</span>
-            <input
-              type="text"
-              id="symptom-search"
-              placeholder="Type to search symptoms… e.g. Fever"
-              autocomplete="off"
-              spellcheck="false"
-            />
-          </div>
-          <div class="dropdown" id="dropdown"></div>
-        </div>
-
-        <div class="tags-container" id="tags-container"></div>
-
-        <!-- Predict button -->
-        <button class="btn-predict" id="predict-btn" onclick="runPrediction()">
-          <span id="btn-icon">▶</span>
-          <span id="btn-text">Predict Disease</span>
+    <nav class="flex-1 space-y-1 px-3">
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-label-md text-label-md">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-r-4 border-primary bg-secondary-container/30 transition-transform duration-150 scale-95" href="/predict-page">
+            <span class="material-symbols-outlined">medical_services</span>
+            <span class="font-label-md text-label-md">Diagnostic Center</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/upload-report">
+            <span class="material-symbols-outlined">analytics</span>
+            <span class="font-label-md text-label-md">Analysis Reports</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-lg" href="/trends">
+            <span class="material-symbols-outlined">trending_up</span>
+            <span class="font-label-md text-label-md">Health Trends</span>
+        </a>
+    </nav>
+    <div class="px-6 mb-8">
+        <button onclick="resetDiagnosticForm()" class="w-full py-3 bg-primary text-on-primary rounded-xl font-label-md text-label-md font-bold shadow-md hover:opacity-90 transition-opacity">
+            New Consultation
         </button>
+    </div>
+</aside>
 
-        <!-- Result card -->
-        <div class="result-card" id="result-card">
+<!-- Main Content -->
+<main class="ml-64 min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-40 bg-surface shadow-sm border-b border-outline-variant flex justify-between items-center h-16 px-margin-desktop">
+        <h2 class="font-title-lg text-title-lg font-black text-primary">Diagnostic Input Center</h2>
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-secondary"></span>
+                    <span id="status-text" class="text-xs text-on-surface-variant">Connecting to predictive engine...</span>
+                </div>
+            </div>
+        </div>
+    </header>
 
-          <!-- Rule-triggered emergency alert -->
-          <div class="rule-alert" id="rule-alert">
-            <span class="rule-alert-icon">🚨</span>
-            <span id="rule-alert-text"></span>
-          </div>
+    <!-- Content Area -->
+    <div class="max-w-container-max mx-auto p-margin-desktop">
+        <div class="grid grid-cols-12 gap-gutter">
+            <!-- Multi-Step Navigation Header -->
+            <div class="col-span-12 glass-panel rounded-xl p-6 mb-4">
+                <div class="flex items-center justify-between max-w-4xl mx-auto">
+                    <div onclick="setStep(1)" class="flex flex-col items-center gap-2 group cursor-pointer">
+                        <div id="step-num-1" class="w-10 h-10 rounded-full flex items-center justify-center bg-primary text-on-primary font-bold transition-all">1</div>
+                        <span id="step-label-1" class="font-label-md text-label-md text-primary font-bold">Patient Vitals</span>
+                    </div>
+                    <div class="flex-1 h-[2px] bg-outline-variant mx-4 mt-[-24px]"></div>
+                    <div onclick="setStep(2)" class="flex flex-col items-center gap-2 group cursor-pointer opacity-50" id="step-trigger-2">
+                        <div id="step-num-2" class="w-10 h-10 rounded-full flex items-center justify-center border-2 border-outline-variant text-on-surface-variant font-bold transition-all">2</div>
+                        <span id="step-label-2" class="font-label-md text-label-md text-on-surface-variant">Symptoms</span>
+                    </div>
+                    <div class="flex-1 h-[2px] bg-outline-variant mx-4 mt-[-24px]"></div>
+                    <div onclick="setStep(3)" class="flex flex-col items-center gap-2 group cursor-pointer opacity-50" id="step-trigger-3">
+                        <div id="step-num-3" class="w-10 h-10 rounded-full flex items-center justify-center border-2 border-outline-variant text-on-surface-variant font-bold transition-all">3</div>
+                        <span id="step-label-3" class="font-label-md text-label-md text-on-surface-variant">Imaging Scans</span>
+                    </div>
+                    <div class="flex-1 h-[2px] bg-outline-variant mx-4 mt-[-24px]"></div>
+                    <div onclick="setStep(4)" class="flex flex-col items-center gap-2 group cursor-pointer opacity-50" id="step-trigger-4">
+                        <div id="step-num-4" class="w-10 h-10 rounded-full flex items-center justify-center border-2 border-outline-variant text-on-surface-variant font-bold transition-all">4</div>
+                        <span id="step-label-4" class="font-label-md text-label-md text-on-surface-variant">Review & Predict</span>
+                    </div>
+                </div>
+            </div>
 
-          <!-- Primary prediction -->
-          <div class="result-row">
-            <div class="result-disease" id="result-disease"></div>
-            <div class="confidence-badge" id="conf-badge"></div>
-          </div>
-          <div class="conf-label">
-            <span>Model Confidence</span>
-            <span id="conf-pct"></span>
-          </div>
-          <div class="conf-bar-track">
-            <div class="conf-bar-fill" id="conf-bar"></div>
-          </div>
+            <!-- Main Form Section -->
+            <div class="col-span-8 space-y-gutter">
+                <!-- Step 1: Patient Vitals -->
+                <section id="section-step-1" class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant p-8">
+                    <div class="flex items-center gap-2 mb-6 text-primary">
+                        <span class="material-symbols-outlined">vital_signs</span>
+                        <h3 class="font-headline-md text-headline-md">Patient Vitals & Basic Info</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-stack-lg">
+                        <div class="space-y-2 col-span-2">
+                            <label class="font-label-md text-label-md text-on-surface-variant">Patient ID / MRN</label>
+                            <input id="vitals-mrn" class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low font-body-md text-body-md" type="text" placeholder="e.g. MRN-4829-X" oninput="updateReadiness()"/>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-label-md text-label-md text-on-surface-variant">Body Temperature (°C)</label>
+                            <input id="vitals-temp" class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low font-body-md text-body-md" placeholder="36.5" step="0.1" type="number" oninput="updateReadiness()"/>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="font-label-md text-label-md text-on-surface-variant">Heart Rate (BPM)</label>
+                            <input id="vitals-hr" class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low font-body-md text-body-md" placeholder="72" type="number" oninput="updateReadiness()"/>
+                        </div>
+                        <div class="space-y-2 col-span-2">
+                            <label class="font-label-md text-label-md text-on-surface-variant">Blood Pressure (Systolic / Diastolic)</label>
+                            <div class="flex items-center gap-2">
+                                <input id="vitals-bp-sys" class="flex-1 px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low font-body-md text-body-md" placeholder="Sys (e.g. 120)" type="number" oninput="updateReadiness()"/>
+                                <span class="text-on-surface-variant">/</span>
+                                <input id="vitals-bp-dia" class="flex-1 px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low font-body-md text-body-md" placeholder="Dia (e.g. 80)" type="number" oninput="updateReadiness()"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-stack-lg space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant">Known Allergies / Pre-existing Conditions</label>
+                        <textarea id="vitals-history" class="w-full px-4 py-3 rounded-lg border border-outline-variant bg-surface-container-low font-body-md text-body-md" placeholder="Enter patient history..." rows="3" oninput="updateReadiness()"></textarea>
+                    </div>
+                </section>
 
-          <!-- Top-3 predictions (Step 7) -->
-          <div class="top3-section" id="top3-section">
-            <div class="top3-title">Top Predictions</div>
-            <div class="top3-list" id="top3-list"></div>
-          </div>
+                <!-- Step 2: Symptoms Selection -->
+                <section id="section-step-2" class="hidden bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant p-8">
+                    <div class="flex items-center justify-between mb-6 text-primary">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined">health_metrics</span>
+                            <h3 class="font-headline-md text-headline-md">Symptom Inventory</h3>
+                        </div>
+                        <button onclick="clearAllSymptoms()" class="text-error font-label-md hover:underline bg-transparent border-none cursor-pointer">Clear All</button>
+                    </div>
+                    
+                    <p class="font-body-md text-body-md text-on-surface-variant mb-6">
+                        Search and select the patient's symptoms. A wider array of accurate symptoms yields a more refined prediction match.
+                    </p>
 
-          <!-- Advice block -->
-          <div class="advice-block" id="advice-block">
-            <span class="advice-icon">💡</span>
-            <span id="advice-text"></span>
-          </div>
+                    <!-- Search Box -->
+                    <div class="relative mb-6">
+                        <div class="flex items-center gap-3 bg-surface-container-low border border-outline-variant rounded-xl px-4 py-3.5 focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 transition-all">
+                            <span class="material-symbols-outlined text-on-surface-variant">search</span>
+                            <input id="symptom-search" class="flex-1 bg-transparent border-none p-0 focus:ring-0 font-body-md text-body-md text-primary" placeholder="Type to search symptoms (e.g. fever, headache)..." type="text" autocomplete="off"/>
+                        </div>
+                        <!-- Dropdown list -->
+                        <div id="dropdown-menu" class="absolute left-0 right-0 mt-2 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-lg max-h-60 overflow-y-auto hidden z-20">
+                        </div>
+                    </div>
 
-          <!-- Disclaimer -->
-          <div class="disclaimer">
-            <span class="disclaimer-icon">⚠️</span>
-            <span>
-              This is an <strong>AI-generated prediction for educational purposes only.</strong>
-              It is not a substitute for professional medical advice, diagnosis, or treatment.
-              Always consult a qualified physician for medical concerns.
-            </span>
-          </div>
+                    <!-- Selected Symptoms Tag Container -->
+                    <h4 class="font-label-md text-label-md text-on-surface-variant mb-3 flex justify-between">
+                        <span>Selected Symptoms</span>
+                        <span id="symptoms-count-label" class="font-bold text-primary">(0)</span>
+                    </h4>
+                    <div id="symptoms-tags-container" class="flex flex-wrap gap-2 min-h-16 p-4 rounded-xl bg-surface-container-low border border-outline-variant">
+                        <p id="symptoms-placeholder" class="text-on-surface-variant text-sm italic m-auto">No symptoms selected yet. Use the search bar above.</p>
+                    </div>
+                </section>
+
+                <!-- Step 3: Medical Imaging -->
+                <section id="section-step-3" class="hidden bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant p-8">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2 text-primary">
+                            <span class="material-symbols-outlined">image</span>
+                            <h3 class="font-headline-md text-headline-md">Medical Imaging</h3>
+                        </div>
+                        <span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-sm text-label-sm">Optional for Prediction</span>
+                    </div>
+                    <div onclick="triggerScanUpload()" class="border-2 border-dashed border-outline-variant rounded-xl p-12 flex flex-col items-center justify-center transition-all hover:bg-surface-container-low cursor-pointer group">
+                        <div class="w-16 h-16 rounded-full bg-primary-fixed flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <span class="material-symbols-outlined text-primary text-3xl">upload_file</span>
+                        </div>
+                        <h4 class="font-title-lg text-title-lg text-on-surface mb-2">Drag &amp; drop medical scans here</h4>
+                        <p class="font-body-md text-body-md text-on-surface-variant text-center max-w-sm">Support for DICOM, MRI, CT Scans, and X-ray JPEG/PNG files. Maximum file size 50MB.</p>
+                        <input id="scan-uploader" type="file" class="hidden" multiple onchange="handleScanFiles(this.files)"/>
+                        <button class="mt-6 px-6 py-2 border border-primary text-primary font-bold rounded-lg hover:bg-primary hover:text-on-primary transition-all">
+                            Browse Files
+                        </button>
+                    </div>
+                    <!-- Uploaded files progress / display -->
+                    <div id="uploaded-scans-container" class="mt-6 space-y-3 hidden">
+                        <h5 class="font-label-md text-label-md text-on-surface-variant">Uploaded Scans</h5>
+                        <div id="scans-list" class="space-y-2"></div>
+                    </div>
+                </section>
+
+                <!-- Step 4: Review and Prediction -->
+                <section id="section-step-4" class="hidden bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant p-8">
+                    <div class="flex items-center gap-2 mb-6 text-primary">
+                        <span class="material-symbols-outlined">assignment_turned_in</span>
+                        <h3 class="font-headline-md text-headline-md">Review Consultation & Predict</h3>
+                    </div>
+
+                    <!-- Summary Table -->
+                    <div class="border border-outline-variant rounded-xl overflow-hidden mb-8">
+                        <table class="w-full text-left">
+                            <tbody class="divide-y divide-outline-variant">
+                                <tr>
+                                    <td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant w-1/3 bg-surface-container-low">Patient MRN</td>
+                                    <td id="review-mrn" class="px-6 py-4 font-body-md text-body-md font-medium text-primary">Not provided</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant bg-surface-container-low">Vitals Statistics</td>
+                                    <td id="review-vitals" class="px-6 py-4 font-body-md text-body-md text-on-surface-variant">Not provided</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant bg-surface-container-low">Allergies/History</td>
+                                    <td id="review-history" class="px-6 py-4 font-body-md text-body-md text-on-surface-variant">None reported</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant bg-surface-container-low">Selected Symptoms</td>
+                                    <td id="review-symptoms" class="px-6 py-4 font-body-md text-body-md text-primary font-bold">None selected</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 font-label-md text-label-md text-on-surface-variant bg-surface-container-low">Imaging Attached</td>
+                                    <td id="review-scans" class="px-6 py-4 font-body-md text-body-md text-on-surface-variant">None</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Predict button -->
+                    <button id="btn-predict" onclick="runDiagnosis()" class="w-full py-4 bg-primary text-on-primary rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-2 shadow-xl hover:shadow-primary/20 transition-all hover:-translate-y-1">
+                        <span class="material-symbols-outlined">neurology</span>
+                        <span>Generate AI Prediction</span>
+                    </button>
+
+                    <!-- Prediction Results Section -->
+                    <div id="prediction-result-panel" class="hidden mt-8 border-t-2 border-outline-variant pt-8">
+                        <div id="prediction-alert" class="hidden flex items-start gap-4 p-4 bg-error-container text-on-error-container rounded-xl mb-6 border border-error/20">
+                            <span class="material-symbols-outlined text-error">emergency</span>
+                            <div>
+                                <h4 class="font-bold">Urgent Rule Triggered</h4>
+                                <p id="prediction-alert-text" class="text-sm mt-1"></p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter mb-6">
+                            <!-- Primary prediction -->
+                            <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant">
+                                <span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Recommended Prognosis</span>
+                                <h3 id="prediction-disease" class="text-2xl font-black text-primary mt-2">Dengue Fever</h3>
+                                <p id="prediction-advice" class="text-sm text-on-surface-variant mt-4">Rest and hydration are vital. Avoid aspirin or ibuprofen.</p>
+                            </div>
+
+                            <!-- Confidence Score -->
+                            <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant flex flex-col justify-between">
+                                <div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Confidence Score</span>
+                                        <span id="prediction-badge" class="bg-secondary-container text-on-secondary-container px-2.5 py-0.5 rounded text-xs font-bold uppercase">High</span>
+                                    </div>
+                                    <h4 id="prediction-conf" class="text-4xl font-black text-primary mt-2">94%</h4>
+                                </div>
+                                <div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden mt-4">
+                                    <div id="prediction-conf-bar" class="h-full bg-secondary transition-all duration-1000" style="width: 94%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Top-3 breakdown -->
+                        <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant">
+                            <h4 class="font-title-lg text-title-lg text-primary mb-4">Probability Distribution</h4>
+                            <div id="top3-distribution" class="space-y-4"></div>
+                        </div>
+
+                        <!-- Disclaimer -->
+                        <div class="mt-6 flex items-start gap-3 p-4 bg-surface-container rounded-lg border border-outline-variant">
+                            <span class="material-symbols-outlined text-outline">warning</span>
+                            <p class="text-xs text-on-surface-variant leading-relaxed">
+                                Disclaimer: This prediction is generated by a clinical Random Forest classifier based on symptom correlation datasets. It does not replace formal physician assessments or custom lab workups.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Right Sidebar AI Readiness & Summary -->
+            <div class="col-span-4 space-y-gutter">
+                <!-- AI Readiness Panel -->
+                <div class="glass-panel rounded-xl shadow-lg border-2 border-primary-fixed p-6 sticky top-24">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-title-lg text-title-lg text-primary">AI Prediction Readiness</h3>
+                        <span class="material-symbols-outlined text-secondary animate-pulse" style="font-variation-settings: 'FILL' 1;">bolt</span>
+                    </div>
+                    <div class="mb-6">
+                        <div class="flex justify-between mb-2">
+                            <span class="font-label-md text-label-md text-on-surface-variant">Data Confidence</span>
+                            <span id="readiness-pct" class="font-label-md text-label-md font-bold text-secondary">20%</span>
+                        </div>
+                        <div class="w-full h-3 bg-surface-container-highest rounded-full overflow-hidden">
+                            <div id="readiness-bar" class="h-full bg-secondary transition-all duration-300" style="width: 20%;"></div>
+                        </div>
+                    </div>
+                    <div class="space-y-4 mb-8">
+                        <div class="flex items-start gap-3">
+                            <span id="check-vitals" class="material-symbols-outlined text-outline text-lg">circle</span>
+                            <span class="font-body-md text-body-md">Vitals indicators complete</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span id="check-mrn" class="material-symbols-outlined text-outline text-lg">circle</span>
+                            <span class="font-body-md text-body-md">Patient ID verified</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span id="check-symptoms" class="material-symbols-outlined text-outline text-lg">circle</span>
+                            <span class="font-body-md text-body-md text-on-surface-variant">Detailed symptom log loaded</span>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span id="check-imaging" class="material-symbols-outlined text-outline text-lg">circle</span>
+                            <span class="font-body-md text-body-md text-outline">Imaging analysis attached</span>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-primary-container rounded-lg mb-6 text-on-primary-container">
+                        <p id="readiness-guide-text" class="font-label-sm text-label-sm italic text-blue-200">
+                            Please provide patient vitals and identify matching symptoms in Step 2 to generate an AI assessment.
+                        </p>
+                    </div>
+                    <button id="btn-next-step" onclick="proceedNextStep()" class="w-full py-4 bg-primary text-on-primary rounded-xl font-headline-md text-headline-md flex items-center justify-center gap-2 shadow-xl hover:shadow-primary/20 transition-all">
+                        <span id="next-step-text">Proceed to Symptoms</span>
+                        <span id="next-step-icon" class="material-symbols-outlined">arrow_forward</span>
+                    </button>
+                </div>
+
+                <!-- Guidance Card -->
+                <div class="bg-surface-container-low rounded-xl p-6 border border-outline-variant">
+                    <div class="flex items-center gap-2 mb-4 text-on-surface-variant">
+                        <span class="material-symbols-outlined">info</span>
+                        <h4 class="font-label-md text-label-md font-bold">Protocol Assistance</h4>
+                    </div>
+                    <p class="font-body-md text-body-md text-on-surface-variant mb-4">Ensuring accurate input increases diagnostic accuracy by up to 24%. Please verify BP readings twice.</p>
+                    <a class="text-primary font-bold text-label-md hover:underline" href="#">View Input Guide</a>
+                </div>
+            </div>
         </div>
 
-      </div><!-- /glass-card -->
-    </div><!-- /card -->
-  </main>
+        <!-- Contextual Footer -->
+        <footer class="mt-12 flex justify-between items-center py-6 border-t border-outline-variant text-on-surface-variant">
+            <div class="flex items-center gap-4">
+                <span class="font-label-sm text-label-sm">Session: DIAG-992-K</span>
+                <span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+                <span id="autosave-time" class="font-label-sm text-label-sm">Autosaved just now</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <button onclick="resetDiagnosticForm()" class="font-label-md text-label-md hover:text-primary transition-colors bg-transparent border-none cursor-pointer">Discard Draft</button>
+                <button onclick="setStep(4)" class="font-label-md text-label-md hover:text-primary transition-colors bg-transparent border-none cursor-pointer">Review Draft</button>
+            </div>
+        </footer>
+    </div>
+</main>
 
-  <!-- FOOTER -->
-  <footer>
-    <span>© 2025 PredictoAI · Academic Research Prototype</span>
-    <span>Stack: Python · Flask · Random Forest · HTML/CSS/JS</span>
-  </footer>
-
-  <script>
+<script>
     // ─── CONFIG ────────────────────────────────────────────────
-    const API_BASE = window.location.origin; // works for both localhost and production
+    const API_BASE = window.location.origin;
 
     // ─── STATE ─────────────────────────────────────────────────
-    let allSymptoms = [];       // full list from /symptoms
-    let selectedSymptoms = [];  // user's picks
+    let allSymptoms = [];
+    let selectedSymptoms = [];
+    let uploadedScans = [];
+    let currentStep = 1;
     let activeDropdownIdx = -1;
 
     // ─── ELEMENTS ──────────────────────────────────────────────
-    const searchInput    = document.getElementById('symptom-search');
-    const dropdown       = document.getElementById('dropdown');
-    const tagsContainer  = document.getElementById('tags-container');
-    const selectedCount  = document.getElementById('selected-count');
-    const clearAllBtn    = document.getElementById('clear-all-btn');
-    const predictBtn     = document.getElementById('predict-btn');
-    const resultCard     = document.getElementById('result-card');
-    const connBanner     = document.getElementById('conn-banner');
-    const statusDot      = document.getElementById('status-dot');
-    const statusText     = document.getElementById('status-text');
+    const searchInput = document.getElementById('symptom-search');
+    const dropdownMenu = document.getElementById('dropdown-menu');
+    const tagsContainer = document.getElementById('symptoms-tags-container');
+    const symptomsPlaceholder = document.getElementById('symptoms-placeholder');
+    const countLabel = document.getElementById('symptoms-count-label');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
 
     // ─── LOAD SYMPTOMS ─────────────────────────────────────────
     async function loadSymptoms() {
-      try {
-        const res = await fetch(`${API_BASE}/symptoms`);
-        if (!res.ok) throw new Error('Non-200');
-        const data = await res.json();
-        allSymptoms = data.symptoms;
-        statusDot.classList.remove('offline');
-        statusText.textContent = `Model online · ${data.count} symptoms available`;
-      } catch (e) {
-        statusDot.classList.add('offline');
-        statusText.textContent = 'API offline — start with: python api.py';
-        connBanner.classList.add('show');
-      }
+        try {
+            const res = await fetch(`${API_BASE}/symptoms`);
+            if (!res.ok) throw new Error('API request failed');
+            const data = await res.json();
+            allSymptoms = data.symptoms;
+            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-secondary';
+            statusText.textContent = `Model online · ${data.count} symptoms available`;
+        } catch (e) {
+            statusDot.className = 'w-2.5 h-2.5 rounded-full bg-error';
+            statusText.textContent = 'API offline — start with: python api.py';
+            console.error('Failed to load symptoms list:', e);
+        }
     }
 
-    // ─── RENDER DROPDOWN ───────────────────────────────────────
+    // ─── RENDERING SYMPTOMS DROPDOWN ───────────────────────────
     function renderDropdown(query) {
-      const q = query.toLowerCase().trim();
-      if (!q) { closeDropdown(); return; }
+        const q = query.toLowerCase().trim();
+        if (!q) {
+            dropdownMenu.classList.add('hidden');
+            dropdownMenu.innerHTML = '';
+            return;
+        }
 
-      const matches = allSymptoms.filter(s =>
-        s.toLowerCase().includes(q) && !selectedSymptoms.includes(s)
-      ).slice(0, 10);
+        const matches = allSymptoms.filter(s =>
+            s.toLowerCase().includes(q) && !selectedSymptoms.includes(s)
+        ).slice(0, 10);
 
-      if (matches.length === 0) {
-        dropdown.innerHTML = `<div class="dropdown-empty">No matching symptoms found</div>`;
-      } else {
-        dropdown.innerHTML = matches.map((s, i) =>
-          `<div class="dropdown-item${i === activeDropdownIdx ? ' active' : ''}"
-               onclick="addSymptom('${s.replace(/'/g, "\\'")}')">${s}</div>`
-        ).join('');
-      }
-      dropdown.classList.add('open');
-      activeDropdownIdx = -1;
+        if (matches.length === 0) {
+            dropdownMenu.innerHTML = `<div class="p-3 text-sm text-on-surface-variant italic">No matches found</div>`;
+        } else {
+            dropdownMenu.innerHTML = matches.map((s, idx) =>
+                `<div class="p-3 text-sm font-medium hover:bg-primary/5 cursor-pointer dropdown-item ${idx === activeDropdownIdx ? 'active' : ''}" onclick="addSymptom('${s.replace(/'/g, "\\'")}')">${s}</div>`
+            ).join('');
+        }
+        dropdownMenu.classList.remove('hidden');
     }
 
-    function closeDropdown() {
-      dropdown.classList.remove('open');
-      dropdown.innerHTML = '';
-      activeDropdownIdx = -1;
-    }
-
-    // ─── ADD / REMOVE SYMPTOM ───────────────────────────────────
     function addSymptom(name) {
-      if (selectedSymptoms.includes(name)) return;
-      if (selectedSymptoms.length >= 15) {
-        searchInput.placeholder = 'Max 15 symptoms selected';
-        return;
-      }
-      selectedSymptoms.push(name);
-      searchInput.value = '';
-      closeDropdown();
-      renderTags();
+        if (selectedSymptoms.includes(name)) return;
+        selectedSymptoms.push(name);
+        searchInput.value = '';
+        dropdownMenu.classList.add('hidden');
+        renderTags();
+        updateReadiness();
     }
 
     function removeSymptom(name) {
-      selectedSymptoms = selectedSymptoms.filter(s => s !== name);
-      renderTags();
+        selectedSymptoms = selectedSymptoms.filter(s => s !== name);
+        renderTags();
+        updateReadiness();
     }
 
-    function clearAll() {
-      selectedSymptoms = [];
-      renderTags();
-      hideResult();
+    function clearAllSymptoms() {
+        selectedSymptoms = [];
+        renderTags();
+        updateReadiness();
     }
 
-    // ─── RENDER TAGS ────────────────────────────────────────────
     function renderTags() {
-      selectedCount.textContent = `(${selectedSymptoms.length} selected)`;
-      clearAllBtn.style.display = selectedSymptoms.length > 0 ? 'block' : 'none';
-      tagsContainer.innerHTML = selectedSymptoms.map(s =>
-        `<div class="tag">
-          <span>${s}</span>
-          <button class="tag-remove" onclick="removeSymptom('${s.replace(/'/g, "\\'")}')" title="Remove">×</button>
-        </div>`
-      ).join('');
+        countLabel.textContent = `(${selectedSymptoms.length})`;
+        if (selectedSymptoms.length === 0) {
+            tagsContainer.innerHTML = '';
+            tagsContainer.appendChild(symptomsPlaceholder);
+        } else {
+            tagsContainer.innerHTML = selectedSymptoms.map(s =>
+                `<div class="flex items-center gap-1 bg-primary-fixed text-primary font-label-md px-3 py-1.5 rounded-full shadow-sm text-sm">
+                    <span>${s}</span>
+                    <button class="text-primary hover:text-error ml-1 font-bold text-base" onclick="removeSymptom('${s.replace(/'/g, "\\'")}')">×</button>
+                </div>`
+            ).join('');
+        }
     }
 
-    // ─── PREDICTION ─────────────────────────────────────────────
-    async function runPrediction() {
-      if (selectedSymptoms.length === 0) {
-        searchInput.focus();
-        searchInput.placeholder = 'Please select at least one symptom first!';
-        return;
-      }
+    // ─── FORM INTERACTIVE STATE & READINESS ────────────────────
+    function updateReadiness() {
+        const mrnVal = document.getElementById('vitals-mrn').value.trim();
+        const tempVal = document.getElementById('vitals-temp').value.trim();
+        const bpSys = document.getElementById('vitals-bp-sys').value.trim();
+        const hrVal = document.getElementById('vitals-hr').value.trim();
 
-      // Loading state
-      predictBtn.disabled = true;
-      predictBtn.innerHTML = '<div class="spinner"></div><span>Running model…</span>';
-      hideResult();
+        const hasMRN = mrnVal.length > 0;
+        const hasVitals = tempVal.length > 0 || bpSys.length > 0 || hrVal.length > 0;
+        const hasSymptoms = selectedSymptoms.length > 0;
+        const hasScans = uploadedScans.length > 0;
 
-      try {
-        const res = await fetch(`${API_BASE}/predict`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ symptoms: selectedSymptoms })
-        });
+        // Update Checklist Icons
+        toggleCheck('check-mrn', hasMRN);
+        toggleCheck('check-vitals', hasVitals);
+        toggleCheck('check-symptoms', hasSymptoms);
+        toggleCheck('check-imaging', hasScans);
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        // Calculate confidence percentage
+        let score = 20; // baseline
+        if (hasMRN) score += 10;
+        if (hasVitals) score += 20;
+        if (hasSymptoms) score += Math.min(selectedSymptoms.length * 10, 40);
+        if (hasScans) score += 10;
 
-        if (data.error) throw new Error(data.error);
-        showResult(data);
+        document.getElementById('readiness-pct').textContent = score + '%';
+        document.getElementById('readiness-bar').style.width = score + '%';
 
-      } catch (e) {
-        connBanner.classList.add('show');
-        console.error('Prediction error:', e);
-      } finally {
-        predictBtn.disabled = false;
-        predictBtn.innerHTML = '<span>▶</span><span>Predict Disease</span>';
-      }
+        // Update Guidance block text based on readiness
+        const guideText = document.getElementById('readiness-guide-text');
+        if (!hasMRN) {
+            guideText.textContent = "Please input the Patient ID / MRN in Step 1 to verify credentials.";
+        } else if (!hasVitals) {
+            guideText.textContent = "Inputting temperature, blood pressure, or pulse rates helps fine-tune diagnostic correlation.";
+        } else if (!hasSymptoms) {
+            guideText.textContent = "Go to Step 2: Symptoms and search for key active indicators (e.g. fever, headache).";
+        } else if (!hasScans) {
+            guideText.textContent = "Optional: Drag and drop DICOM or JPEG x-ray scans in Step 3 for imaging records.";
+        } else {
+            guideText.textContent = "Diagnostic details consolidated. Proceed to Step 4 to initiate AI predictor matching.";
+        }
     }
 
-    // ─── SHOW RESULT ────────────────────────────────────────────
-    function showResult(data) {
-      const confRaw  = data.confidence_raw || (parseFloat(data.confidence) / 100);
-      const confPct  = Math.round(confRaw * 100);
+    function toggleCheck(elementId, isActive) {
+        const el = document.getElementById(elementId);
+        if (isActive) {
+            el.textContent = 'check_circle';
+            el.className = 'material-symbols-outlined text-secondary text-lg';
+        } else {
+            el.textContent = 'circle';
+            el.className = 'material-symbols-outlined text-outline text-lg';
+        }
+    }
 
-      // Primary disease name
-      document.getElementById('result-disease').textContent = data.disease;
-      document.getElementById('conf-pct').textContent = `${confPct}%`;
+    // ─── MULTI-STEP NAVIGATION ─────────────────────────────────
+    function setStep(stepNum) {
+        currentStep = stepNum;
+        
+        // Hide all sections
+        document.getElementById('section-step-1').classList.add('hidden');
+        document.getElementById('section-step-2').classList.add('hidden');
+        document.getElementById('section-step-3').classList.add('hidden');
+        document.getElementById('section-step-4').classList.add('hidden');
 
-      // Confidence badge
-      const badge = document.getElementById('conf-badge');
-      badge.className = 'confidence-badge';
-      if (confPct >= 70) {
-        badge.classList.add('badge-high');
-        badge.textContent = '✅ High Confidence';
-      } else if (confPct >= 40) {
-        badge.classList.add('badge-med');
-        badge.textContent = '⚠️ Moderate';
-      } else {
-        badge.classList.add('badge-low');
-        badge.textContent = '❓ Low Confidence';
-      }
+        // Show selected section
+        document.getElementById('section-step-' + stepNum).classList.remove('hidden');
 
-      // Animate primary confidence bar
-      const bar = document.getElementById('conf-bar');
-      bar.style.width = '0%';
-      requestAnimationFrame(() => {
-        setTimeout(() => { bar.style.width = confPct + '%'; }, 50);
-      });
+        // Update header stepper badges
+        for (let i = 1; i <= 4; i++) {
+            const numEl = document.getElementById('step-num-' + i);
+            const labelEl = document.getElementById('step-label-' + i);
+            const trigEl = document.getElementById('step-trigger-' + i);
 
-      // ── Rule-triggered alert (Step 6) ──────────────────────────
-      const ruleAlert     = document.getElementById('rule-alert');
-      const ruleAlertText = document.getElementById('rule-alert-text');
-      if (data.rule_triggered && data.advice) {
-        ruleAlertText.textContent = data.advice;
-        ruleAlert.classList.add('show');
-      } else {
-        ruleAlert.classList.remove('show');
-      }
+            if (i === stepNum) {
+                numEl.className = 'w-10 h-10 rounded-full flex items-center justify-center bg-primary text-on-primary font-bold transition-all';
+                labelEl.className = 'font-label-md text-label-md text-primary font-bold';
+                if (trigEl) trigEl.classList.remove('opacity-50');
+            } else if (i < stepNum) {
+                numEl.className = 'w-10 h-10 rounded-full flex items-center justify-center bg-secondary-container text-on-secondary-container font-bold transition-all';
+                labelEl.className = 'font-label-md text-label-md text-secondary font-semibold';
+                if (trigEl) trigEl.classList.remove('opacity-50');
+            } else {
+                numEl.className = 'w-10 h-10 rounded-full flex items-center justify-center border-2 border-outline-variant text-on-surface-variant font-bold transition-all';
+                labelEl.className = 'font-label-md text-label-md text-on-surface-variant';
+                if (trigEl) trigEl.classList.add('opacity-50');
+            }
+        }
 
-      // ── Top-3 predictions (Step 7) ─────────────────────────────
-      const top3List = document.getElementById('top3-list');
-      top3List.innerHTML = '';
-      if (data.top3 && data.top3.length > 0) {
-        const fillClasses = ['fill-1', 'fill-2', 'fill-3'];
-        const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
-        const medals      = ['🥇', '🥈', '🥉'];
+        // Update sidebar button text
+        const btnText = document.getElementById('next-step-text');
+        const btnIcon = document.getElementById('next-step-icon');
+        if (stepNum === 1) {
+            btnText.textContent = "Proceed to Symptoms";
+            btnIcon.textContent = "arrow_forward";
+        } else if (stepNum === 2) {
+            btnText.textContent = "Proceed to Scans";
+            btnIcon.textContent = "arrow_forward";
+        } else if (stepNum === 3) {
+            btnText.textContent = "Review & Predict";
+            btnIcon.textContent = "arrow_forward";
+        } else {
+            btnText.textContent = "Generate AI Prediction";
+            btnIcon.textContent = "neurology";
+        }
 
-        data.top3.forEach((item, i) => {
-          const el = document.createElement('div');
-          el.className = 'top3-item';
-          el.innerHTML = `
-            <div class="top3-row">
-              <div class="top3-rank ${rankClasses[i]}">${medals[i]}</div>
-              <span class="top3-name">${item.disease}</span>
-              <span class="top3-pct">${item.probability}%</span>
-            </div>
-            <div class="top3-bar-track">
-              <div class="top3-bar-fill ${fillClasses[i]}" id="top3-bar-${i}"></div>
-            </div>`;
-          top3List.appendChild(el);
-        });
+        if (stepNum === 4) {
+            populateReviewSection();
+        }
+    }
 
-        // Animate bars after DOM paint
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            data.top3.forEach((item, i) => {
-              const b = document.getElementById(`top3-bar-${i}`);
-              if (b) b.style.width = item.probability + '%';
+    function proceedNextStep() {
+        if (currentStep < 4) {
+            setStep(currentStep + 1);
+        } else {
+            runDiagnosis();
+        }
+    }
+
+    function populateReviewSection() {
+        const mrnVal = document.getElementById('vitals-mrn').value.trim();
+        const tempVal = document.getElementById('vitals-temp').value.trim();
+        const bpSys = document.getElementById('vitals-bp-sys').value.trim();
+        const bpDia = document.getElementById('vitals-bp-dia').value.trim();
+        const hrVal = document.getElementById('vitals-hr').value.trim();
+        const historyVal = document.getElementById('vitals-history').value.trim();
+
+        document.getElementById('review-mrn').textContent = mrnVal || "Not provided (Anonymous)";
+        
+        let vitalsText = [];
+        if (tempVal) vitalsText.push(`Temperature: ${tempVal}°C`);
+        if (bpSys && bpDia) vitalsText.push(`Blood Pressure: ${bpSys}/${bpDia} mmHg`);
+        if (hrVal) vitalsText.push(`Heart Rate: ${hrVal} BPM`);
+        document.getElementById('review-vitals').textContent = vitalsText.join(" | ") || "Not provided";
+
+        document.getElementById('review-history').textContent = historyVal || "None reported";
+        document.getElementById('review-symptoms').textContent = selectedSymptoms.join(", ") || "None selected";
+        document.getElementById('review-scans').textContent = uploadedScans.join(", ") || "None attached";
+    }
+
+    // ─── IMAGING FILE UPLOADER ─────────────────────────────────
+    function triggerScanUpload() {
+        document.getElementById('scan-uploader').click();
+    }
+
+    function handleScanFiles(files) {
+        for (let file of files) {
+            uploadedScans.push(file.name);
+        }
+        renderScansList();
+        updateReadiness();
+    }
+
+    function renderScansList() {
+        const container = document.getElementById('uploaded-scans-container');
+        const list = document.getElementById('scans-list');
+        list.innerHTML = '';
+        if (uploadedScans.length > 0) {
+            container.classList.remove('hidden');
+            uploadedScans.forEach((name, i) => {
+                list.innerHTML += `
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-surface-container border border-outline-variant">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-on-surface-variant">description</span>
+                            <div>
+                                <p class="font-label-md text-label-md">${name}</p>
+                                <p class="text-[10px] text-on-surface-variant">Attached scanner log</p>
+                            </div>
+                        </div>
+                        <span class="material-symbols-outlined text-secondary">check_circle</span>
+                    </div>
+                `;
             });
-          }, 80);
-        });
-        document.getElementById('top3-section').style.display = 'block';
-      } else {
-        document.getElementById('top3-section').style.display = 'none';
-      }
-
-      // ── Advice block ───────────────────────────────────────────
-      const adviceText  = document.getElementById('advice-text');
-      const adviceBlock = document.getElementById('advice-block');
-      if (data.advice && !data.rule_triggered) {
-        adviceText.textContent = data.advice;
-        adviceBlock.style.display = 'flex';
-      } else if (!data.rule_triggered) {
-        adviceText.textContent = 'Always consult a qualified physician before making any medical decisions.';
-        adviceBlock.style.display = 'flex';
-      } else {
-        adviceBlock.style.display = 'none'; // rule alert already shown above
-      }
-
-      resultCard.classList.add('show');
-      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+            container.classList.add('hidden');
+        }
     }
 
-    function hideResult() {
-      resultCard.classList.remove('show');
+    // ─── DISCARD DRAFT / RESET ─────────────────────────────────
+    function resetDiagnosticForm() {
+        document.getElementById('vitals-mrn').value = '';
+        document.getElementById('vitals-temp').value = '';
+        document.getElementById('vitals-bp-sys').value = '';
+        document.getElementById('vitals-bp-dia').value = '';
+        document.getElementById('vitals-hr').value = '';
+        document.getElementById('vitals-history').value = '';
+        selectedSymptoms = [];
+        uploadedScans = [];
+        renderTags();
+        renderScansList();
+        updateReadiness();
+        document.getElementById('prediction-result-panel').classList.add('hidden');
+        setStep(1);
     }
 
-    // ─── KEYBOARD NAVIGATION ─────────────────────────────────────
+    // ─── RUN DIAGNOSIS API ─────────────────────────────────────
+    async function runDiagnosis() {
+        if (selectedSymptoms.length === 0) {
+            setStep(2);
+            searchInput.focus();
+            return;
+        }
+
+        const btnPredict = document.getElementById('btn-predict');
+        btnPredict.disabled = true;
+        btnPredict.innerHTML = '<span class="animate-spin material-symbols-outlined">progress_activity</span><span>Analyzing with MediPredict engine...</span>';
+
+        try {
+            const res = await fetch(`${API_BASE}/predict`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ symptoms: selectedSymptoms })
+            });
+
+            if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+            const data = await res.json();
+            if (data.error) throw new Error(data.error);
+
+            showDiagnosticResults(data);
+        } catch (e) {
+            console.error('Diagnosis failed:', e);
+            alert('Prediction failure. Please verify the local Python backend server is running and online.');
+        } finally {
+            btnPredict.disabled = false;
+            btnPredict.innerHTML = '<span class="material-symbols-outlined">neurology</span><span>Generate AI Prediction</span>';
+        }
+    }
+
+    function showDiagnosticResults(data) {
+        const confVal = data.confidence_raw || (parseFloat(data.confidence) / 100);
+        const confPct = Math.round(confVal * 100);
+
+        document.getElementById('prediction-disease').textContent = data.disease;
+        document.getElementById('prediction-conf').textContent = `${confPct}%`;
+        document.getElementById('prediction-conf-bar').style.width = confPct + '%';
+
+        // Badge styling
+        const badge = document.getElementById('prediction-badge');
+        if (confPct >= 70) {
+            badge.className = 'bg-secondary-container text-on-secondary-container px-2.5 py-0.5 rounded text-xs font-bold uppercase';
+            badge.textContent = 'High confidence';
+        } else if (confPct >= 40) {
+            badge.className = 'bg-tertiary-fixed-dim text-on-tertiary-fixed-variant px-2.5 py-0.5 rounded text-xs font-bold uppercase';
+            badge.textContent = 'Moderate';
+        } else {
+            badge.className = 'bg-error-container text-on-error-container px-2.5 py-0.5 rounded text-xs font-bold uppercase';
+            badge.textContent = 'Low confidence';
+        }
+
+        // Advice
+        document.getElementById('prediction-advice').textContent = data.advice || 'Verify results against clinical benchmarks.';
+
+        // Critical rule check
+        const alertPanel = document.getElementById('prediction-alert');
+        const alertText = document.getElementById('prediction-alert-text');
+        if (data.rule_triggered && data.advice) {
+            alertText.textContent = data.advice;
+            alertPanel.classList.remove('hidden');
+        } else {
+            alertPanel.classList.add('hidden');
+        }
+
+        // Probability breakdown
+        const distribution = document.getElementById('top3-distribution');
+        distribution.innerHTML = '';
+        if (data.top3 && data.top3.length > 0) {
+            const barColors = ['bg-primary', 'bg-secondary', 'bg-tertiary-fixed-dim'];
+            const labels = ['Primary match', 'Secondary match', 'Tertiary match'];
+
+            data.top3.forEach((item, idx) => {
+                distribution.innerHTML += `
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span>${labels[idx]} - <strong>${item.disease}</strong></span>
+                            <span class="font-bold">${item.probability}%</span>
+                        </div>
+                        <div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+                            <div class="h-full ${barColors[idx]} transition-all duration-700" style="width: ${item.probability}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        const resultPanel = document.getElementById('prediction-result-panel');
+        resultPanel.classList.remove('hidden');
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // ─── SEARCH EVENT LISTENERS ────────────────────────────────
     searchInput.addEventListener('input', () => {
-      renderDropdown(searchInput.value);
+        activeDropdownIdx = -1;
+        renderDropdown(searchInput.value);
     });
 
     searchInput.addEventListener('keydown', (e) => {
-      const items = dropdown.querySelectorAll('.dropdown-item');
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        activeDropdownIdx = Math.min(activeDropdownIdx + 1, items.length - 1);
-        items.forEach((el, i) => el.classList.toggle('active', i === activeDropdownIdx));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        activeDropdownIdx = Math.max(activeDropdownIdx - 1, 0);
-        items.forEach((el, i) => el.classList.toggle('active', i === activeDropdownIdx));
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        if (activeDropdownIdx >= 0 && items[activeDropdownIdx]) {
-          items[activeDropdownIdx].click();
-        } else if (items.length > 0) {
-          items[0].click();
+        const items = dropdownMenu.querySelectorAll('.dropdown-item');
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            activeDropdownIdx = Math.min(activeDropdownIdx + 1, items.length - 1);
+            items.forEach((el, idx) => el.classList.toggle('active', idx === activeDropdownIdx));
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            activeDropdownIdx = Math.max(activeDropdownIdx - 1, 0);
+            items.forEach((el, idx) => el.classList.toggle('active', idx === activeDropdownIdx));
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (activeDropdownIdx >= 0 && items[activeDropdownIdx]) {
+                items[activeDropdownIdx].click();
+            } else if (items.length > 0) {
+                items[0].click();
+            }
+        } else if (e.key === 'Escape') {
+            dropdownMenu.classList.add('hidden');
         }
-      } else if (e.key === 'Escape') {
-        closeDropdown();
-      }
     });
 
-    // Close dropdown when clicking outside
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('.picker-wrapper')) closeDropdown();
+        if (!e.target.closest('#symptom-search') && !e.target.closest('#dropdown-menu')) {
+            dropdownMenu.classList.add('hidden');
+        }
     });
 
-    // ─── INIT ────────────────────────────────────────────────────
-    renderTags();
+    // ─── INIT ──────────────────────────────────────────────────
     loadSymptoms();
-  </script>
+    updateReadiness();
+</script>
 </body>
 </html>

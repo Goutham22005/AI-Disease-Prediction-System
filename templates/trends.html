@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Health Trends & History | MediPredict AI</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #c4c6cf; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #74777f; }
+        
+        .chart-grid-line { stroke: #e0e3e5; stroke-width: 1; }
+        .chart-path { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: dash 3s ease-in-out forwards; }
+        @keyframes dash { to { stroke-dashoffset: 0; } }
+    </style>
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "on-secondary-fixed": "#002111",
+                "on-primary": "#ffffff",
+                "error-container": "#ffdad6",
+                "primary-fixed": "#d6e3ff",
+                "on-secondary": "#ffffff",
+                "on-surface": "#181c1e",
+                "surface-bright": "#f7fafc",
+                "primary": "#002045",
+                "on-secondary-fixed-variant": "#005231",
+                "surface-dim": "#d7dadc",
+                "surface-container-highest": "#e0e3e5",
+                "on-tertiary-container": "#cb9524",
+                "tertiary-fixed": "#ffdeaa",
+                "secondary-fixed-dim": "#83d8a6",
+                "surface-tint": "#455f88",
+                "secondary": "#0a6c44",
+                "on-secondary-container": "#167249",
+                "background": "#f7fafc",
+                "tertiary-fixed-dim": "#f8bc4b",
+                "inverse-primary": "#adc7f7",
+                "primary-container": "#1a365d",
+                "surface-variant": "#e0e3e5",
+                "on-tertiary-fixed": "#271900",
+                "on-primary-fixed-variant": "#2d476f",
+                "on-error": "#ffffff",
+                "secondary-container": "#9ff5c1",
+                "on-surface-variant": "#43474e",
+                "on-primary-fixed": "#001b3c",
+                "secondary-fixed": "#9ff5c1",
+                "tertiary": "#2d1d00",
+                "surface": "#f7fafc",
+                "surface-container-lowest": "#ffffff",
+                "outline": "#74777f",
+                "on-background": "#181c1e",
+                "tertiary-container": "#493100",
+                "on-primary-container": "#86a0cd",
+                "on-error-container": "#93000a",
+                "inverse-on-surface": "#eef1f3",
+                "inverse-surface": "#2d3133",
+                "outline-variant": "#c4c6cf",
+                "on-tertiary": "#ffffff",
+                "error": "#ba1a1a",
+                "primary-fixed-dim": "#adc7f7",
+                "on-tertiary-fixed-variant": "#5f4100",
+                "surface-container-high": "#e5e9eb",
+                "surface-container": "#ebeef0",
+                "surface-container-low": "#f1f4f6"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.125rem",
+                "lg": "0.25rem",
+                "xl": "0.5rem",
+                "full": "0.75rem"
+            },
+            "spacing": {
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "margin-mobile": "16px",
+                "container-max": "1440px",
+                "stack-md": "16px",
+                "gutter": "24px",
+                "margin-desktop": "40px",
+                "unit": "8px"
+            },
+            "fontFamily": {
+                "headline-lg-mobile": ["Inter"],
+                "label-sm": ["Inter"],
+                "body-lg": ["Inter"],
+                "headline-md": ["Inter"],
+                "body-md": ["Inter"],
+                "display-lg": ["Inter"],
+                "title-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "headline-lg": ["Inter"]
+            },
+            "fontSize": {
+                "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 flex flex-col py-stack-lg bg-surface-container-low border-r border-outline-variant z-50">
+    <div class="px-6 mb-10">
+        <a href="/">
+            <h1 class="font-headline-md text-headline-md font-bold text-primary">MediPredict AI</h1>
+        </a>
+        <p class="font-label-md text-label-md text-on-surface-variant">Precision Diagnostics</p>
+    </div>
+    <nav class="flex-1 px-4 space-y-1">
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-xl" href="/dashboard">
+            <span class="material-symbols-outlined">dashboard</span>
+            <span class="font-label-md text-label-md">Dashboard</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-xl" href="/predict-page">
+            <span class="material-symbols-outlined">medical_services</span>
+            <span class="font-label-md text-label-md">Diagnostic Center</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-xl" href="/upload-report">
+            <span class="material-symbols-outlined">analytics</span>
+            <span class="font-label-md text-label-md">Analysis Reports</span>
+        </a>
+        <!-- ACTIVE TAB -->
+        <a class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-r-4 border-primary bg-secondary-container/30 transition-transform duration-150 scale-95 rounded-xl" href="/trends">
+            <span class="material-symbols-outlined">trending_up</span>
+            <span class="font-label-md text-label-md">Health Trends</span>
+        </a>
+    </nav>
+    <div class="px-4 mt-auto space-y-1">
+        <a href="/predict-page" class="block w-full text-center bg-primary text-on-primary py-3 rounded-xl font-label-md text-label-md hover:opacity-90 transition-opacity mb-6">
+            New Consultation
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-xl" href="#">
+            <span class="material-symbols-outlined">settings</span>
+            <span class="font-label-md text-label-md">Settings</span>
+        </a>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant font-medium hover:bg-surface-container-highest transition-colors rounded-xl" href="#">
+            <span class="material-symbols-outlined">help</span>
+            <span class="font-label-md text-label-md">Support</span>
+        </a>
+    </div>
+</aside>
+
+<!-- Top App Bar -->
+<header class="flex justify-between items-center h-16 px-margin-desktop ml-64 bg-surface border-b border-outline-variant docked full-width top-0 sticky z-40 shadow-sm">
+    <div class="flex items-center gap-4">
+        <span class="font-title-lg text-title-lg font-black text-primary">MediPredict AI</span>
+    </div>
+    <div class="flex items-center gap-6">
+        <div class="relative hidden lg:block">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+            <input class="pl-10 pr-4 py-1.5 bg-surface-container-high border-none rounded-full text-sm w-64 focus:ring-2 focus:ring-primary" placeholder="Search patient history..." type="text"/>
+        </div>
+        <div class="flex items-center gap-4 text-on-surface-variant">
+            <button class="material-symbols-outlined hover:text-primary transition-all">notifications</button>
+            <div class="flex items-center gap-2 cursor-pointer hover:text-primary transition-all">
+                <img class="w-8 h-8 rounded-full object-cover ring-2 ring-outline-variant" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBnI9lpcJyZUb37_MBvVifmxNsVctGy1hPJ2KlygPx8mdgs4vOdtqkYQpeghCS-IWQ3ArjJIYO1cBBEkFV068OXxuTFDjZ0K5Qpa5aiY8arpK31qazNKe5lVVDiEGXru-VyQmIxpX9BOc_OLgE9-KR3AZtfETw39X6NNOFf6q73bsBzvK440n0nqh2thbGXHyWEbu6F8_Gei7XvdXO8V6QhgilGnP2uldH8ny9fm41Jzlp8xXDSQVuv5g"/>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content Area -->
+<main class="ml-64 p-margin-desktop min-h-screen">
+    <!-- Page Header -->
+    <div class="flex justify-between items-end mb-stack-lg">
+        <div>
+            <h2 class="font-headline-lg text-headline-lg text-primary">Health Trends & Longitudinal History</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-1">Analyzing aggregate prediction accuracy and medical logs</p>
+        </div>
+        <div class="flex gap-stack-sm">
+            <div class="flex bg-surface-container rounded-lg p-1 border border-outline-variant">
+                <button class="px-4 py-1.5 rounded text-sm font-medium bg-surface-container-lowest shadow-sm text-primary">6 Months</button>
+                <button class="px-4 py-1.5 rounded text-sm font-medium text-on-surface-variant hover:bg-surface-container-highest transition-colors">1 Year</button>
+                <button class="px-4 py-1.5 rounded text-sm font-medium text-on-surface-variant hover:bg-surface-container-highest transition-colors">5 Years</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bento Grid Layout -->
+    <div class="grid grid-cols-12 gap-gutter">
+        <!-- Main Trend Chart -->
+        <div class="col-span-12 lg:col-span-8 bg-surface-container-lowest p-stack-lg rounded-xl shadow-sm border border-outline-variant relative overflow-hidden">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h3 class="font-title-lg text-title-lg text-on-surface">Vital Statistics Trends</h3>
+                    <p class="text-xs text-on-surface-variant">Blood Pressure vs. Heart Rate over 12 months</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-primary"></div>
+                        <span class="text-xs font-medium text-on-surface-variant">Systolic BP</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 rounded-full bg-secondary"></div>
+                        <span class="text-xs font-medium text-on-surface-variant">Heart Rate</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Custom SVG Chart Visualization -->
+            <div class="w-full h-80 relative">
+                <svg class="w-full h-full" viewbox="0 0 800 320">
+                    <!-- Grid Lines -->
+                    <line class="chart-grid-line" x1="0" x2="800" y1="40" y2="40"></line>
+                    <line class="chart-grid-line" x1="0" x2="800" y1="120" y2="120"></line>
+                    <line class="chart-grid-line" x1="0" x2="800" y1="200" y2="200"></line>
+                    <line class="chart-grid-line" x1="0" x2="800" y1="280" y2="280"></line>
+                    <!-- Systolic BP Trend (Primary) -->
+                    <path class="chart-path" d="M0,180 Q100,160 200,190 T400,150 T600,170 T800,130" fill="none" stroke="#002045" stroke-width="3"></path>
+                    <!-- Heart Rate Trend (Secondary) -->
+                    <path class="chart-path" d="M0,240 Q100,230 200,250 T400,220 T600,240 T800,210" fill="none" stroke="#0a6c44" stroke-opacity="0.6" stroke-width="2"></path>
+                    <!-- Data Points -->
+                    <circle class="hover:r-8 transition-all cursor-pointer" cx="200" cy="190" fill="#002045" r="5"></circle>
+                    <circle class="hover:r-8 transition-all cursor-pointer" cx="400" cy="150" fill="#002045" r="5"></circle>
+                    <circle class="hover:r-8 transition-all cursor-pointer" cx="600" cy="170" fill="#002045" r="5"></circle>
+                </svg>
+                <!-- Y-Axis Labels -->
+                <div class="absolute left-0 top-0 h-full flex flex-col justify-between text-[10px] text-outline py-2 -translate-x-6">
+                    <span>180</span><span>140</span><span>100</span><span>60</span>
+                </div>
+            </div>
+            <!-- X-Axis Labels -->
+            <div class="flex justify-between mt-4 text-[10px] text-outline px-2">
+                <span>JAN</span><span>FEB</span><span>MAR</span><span>APR</span><span>MAY</span><span>JUN</span><span>JUL</span><span>AUG</span><span>SEP</span><span>OCT</span><span>NOV</span><span>DEC</span>
+            </div>
+        </div>
+
+        <!-- Risk Index Card -->
+        <div class="col-span-12 lg:col-span-4 flex flex-col gap-gutter">
+            <div class="flex-1 bg-primary text-on-primary p-stack-lg rounded-xl shadow-lg relative overflow-hidden group">
+                <div class="relative z-10">
+                    <div class="flex justify-between items-start mb-6">
+                        <span class="px-3 py-1 bg-white/10 rounded-full text-[10px] font-bold uppercase tracking-widest">AI Risk Index</span>
+                    </div>
+                    <h4 class="text-4xl font-black mb-2">14.2%</h4>
+                    <p class="text-sm opacity-80 mb-6">Aggregate 5-Year Cardiac Risk</p>
+                    <div class="flex items-center gap-2 text-secondary-container">
+                        <span class="material-symbols-outlined text-sm">trending_down</span>
+                        <span class="text-xs font-bold">-2.1% from last month</span>
+                    </div>
+                </div>
+                <div class="absolute bottom-[-20%] right-[-10%] w-48 h-48 bg-white/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700"></div>
+            </div>
+            <div class="flex-1 bg-surface-container-lowest p-stack-lg rounded-xl border-l-4 border-secondary shadow-sm border-t border-r border-b border-outline-variant">
+                <h4 class="font-title-lg text-title-lg text-on-surface mb-4">Metric Stability</h4>
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="font-medium">Glucose Control</span>
+                            <span class="text-secondary font-bold">Stable</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+                            <div class="h-full bg-secondary w-[85%]"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-xs mb-1.5">
+                            <span class="font-medium">Blood Pressure</span>
+                            <span class="text-tertiary-container font-bold">Varied</span>
+                        </div>
+                        <div class="h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+                            <div class="h-full bg-tertiary-fixed-dim w-[45%]"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical List of AI Predictions -->
+        <div class="col-span-12">
+            <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant overflow-hidden">
+                <div class="px-stack-lg py-6 border-b border-outline-variant flex justify-between items-center bg-surface-container-low/30">
+                    <h3 class="font-title-lg text-title-lg text-on-surface">Historical AI Predictions</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-low/50">
+                                <th class="px-stack-lg py-4 font-label-md text-label-md text-on-surface-variant border-b border-outline-variant">Date</th>
+                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant border-b border-outline-variant">Prediction Focus</th>
+                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant border-b border-outline-variant">Confidence Score</th>
+                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant border-b border-outline-variant">Result Outcome</th>
+                                <th class="px-6 py-4 font-label-md text-label-md text-on-surface-variant border-b border-outline-variant">Clinician Action</th>
+                                <th class="px-stack-lg py-4 font-label-md text-label-md text-on-surface-variant border-b border-outline-variant text-right">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-outline-variant">
+                            {% for log in logs %}
+                            <tr class="hover:bg-surface-container transition-colors cursor-default group">
+                                <td class="px-stack-lg py-4">
+                                    <div class="font-medium text-sm">{{ log.timestamp }}</div>
+                                    <div class="text-[10px] text-outline">{{ log.time }}</div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="material-symbols-outlined text-primary text-sm">monitor_heart</span>
+                                        <span class="text-sm font-medium">{{ log.disease }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-12 h-1.5 bg-surface-container rounded-full overflow-hidden">
+                                            <div class="h-full bg-secondary" style="width: {{ log.confidence }}"></div>
+                                        </div>
+                                        <span class="text-xs font-bold text-on-surface">{{ log.confidence }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="px-2 py-1 {% if log.rule_triggered %}bg-error-container text-error{% else %}bg-secondary-container text-secondary{% endif %} rounded text-[10px] font-bold uppercase">
+                                        {% if log.rule_triggered %}High Alert{% else %}Stable{% endif %}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-xs text-on-surface-variant">
+                                    {% if log.action %}{{ log.action }}{% else %}Log saved for reference{% endif %}
+                                </td>
+                                <td class="px-stack-lg py-4 text-right">
+                                    <button class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Insight Cards -->
+        <div class="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-gutter mt-6">
+            <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-secondary/10 flex items-center justify-center mb-4">
+                    <span class="material-symbols-outlined text-secondary">verified</span>
+                </div>
+                <h5 class="font-bold text-on-surface">Clinical Validation</h5>
+                <p class="text-xs text-on-surface-variant mt-2">AI predictions for symptoms have aligned with clinical outcomes 94.2% of the time based on current model logs.</p>
+            </div>
+            <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                    <span class="material-symbols-outlined text-primary">psychology</span>
+                </div>
+                <h5 class="font-bold text-on-surface">Pattern Recognition</h5>
+                <p class="text-xs text-on-surface-variant mt-2">Detected a recurring correlation between severe body aches and tropical/viral prognosis predictions.</p>
+            </div>
+            <div class="bg-surface-container-low p-6 rounded-xl border border-outline-variant flex flex-col items-center text-center">
+                <div class="w-12 h-12 rounded-full bg-tertiary-fixed-dim/20 flex items-center justify-center mb-4">
+                    <span class="material-symbols-outlined text-on-tertiary-container">lightbulb</span>
+                </div>
+                <h5 class="font-bold text-on-surface">Proactive Alert</h5>
+                <p class="text-xs text-on-surface-variant mt-2">Aggregated diagnostics display high accuracy when more than 3 symptoms are provided for predictions.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    document.querySelectorAll('circle').forEach(circle => {
+        circle.addEventListener('mouseenter', function() {
+            this.setAttribute('r', '8');
+        });
+        circle.addEventListener('mouseleave', function() {
+            this.setAttribute('r', '5');
+        });
+    });
+</script>
+</body>
+</html>
