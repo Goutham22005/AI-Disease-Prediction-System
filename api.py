@@ -1,92 +1,286 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template, redirect, url_for, flash
+from werkzeug.utils import secure_filename
 from flask_cors import CORS
 import pandas as pd
+import numpy as np
 import joblib
 import os
 import datetime
 from pymongo import MongoClient
+from dotenv import load_dotenv
 
-app = Flask(__name__)
-CORS(app)
+# --- IMPORT REPORT EXPLAINER MODULES ---
+from report_explainer.report_parser import extract_text, clean_text
+from report_explainer.medical_explainer import analyze_text, generate_summary
 
-# --- CONFIGURATION ---
-# 👇 REPLACE THIS WITH YOUR REAL CONNECTION STRING 👇
-MONGO_CONNECTION_STRING = "mongodb://localhost:27017/"
+# --- LOAD ENV VARS ---
+load_dotenv()
+
+MONGO_CONNECTION_STRING = os.getenv("MONGO_CONNECTION_STRING", "mongodb://localhost:27017/")
+MODEL_PATH = os.getenv("MODEL_PATH", os.path.join("saved_model", "disease_model_final.pkl"))
+DATA_PATH = os.getenv("DATA_PATH", "Training.csv")
+DEBUG = os.getenv("FLASK_DEBUG", "false").lower() == "true"
 
 DB_NAME = "disease_predictor_db"
 COLLECTION_NAME = "prediction_logs"
 
-MODEL_PATH = os.path.join("saved_model", "disease_model_final.pkl")
-DATA_PATH = "Training.csv"
+app = Flask(__name__)
+app.secret_key = "super_secret_key_for_flash_messages" # Required for flash messages or session
+CORS(app)
 
 # --- LOAD RESOURCES ---
-print("--- Starting Backend ---")
+print("--- Starting PredictoAI Backend ---")
+model = None
+symptom_columns = []
+collection = None
+
 try:
     model = joblib.load(MODEL_PATH)
-    
-    # Load symptoms list
+
+    # Load symptoms list from training data
     df = pd.read_csv(DATA_PATH)
     if 'Unnamed: 133' in df.columns:
         df = df.drop('Unnamed: 133', axis=1)
     symptom_columns = df.drop("prognosis", axis=1).columns.tolist()
-    
-    # Connect to MongoDB
-    client = MongoClient(MONGO_CONNECTION_STRING)
+
+    print(f"[OK] Model loaded -- {len(symptom_columns)} symptoms available")
+
+except Exception as e:
+    print(f"[ERROR] Error loading model/data: {e}")
+
+# MongoDB is optional — don't crash if unavailable
+try:
+    client = MongoClient(MONGO_CONNECTION_STRING, serverSelectionTimeoutMS=2000)
+    client.server_info()  # will raise if not available
     db = client[DB_NAME]
     collection = db[COLLECTION_NAME]
-    
-    print("✅ Model and Database loaded successfully!")
-    
+    print("[OK] MongoDB connected")
 except Exception as e:
-    print(f"❌ Error loading resources: {e}")
-    model = None
+    print(f"[WARN] MongoDB not available (logging disabled): {e}")
+    collection = None
 
-# --- API ROUTE ---
+
+# ─────────────────────────────────────────────
+# RULE-BASED LOGIC LAYER (Step 6)
+# ─────────────────────────────────────────────
+
+# Each entry: (frozenset of required symptom columns, disease label, advice)
+RULE_BASED_OVERRIDES = [
+    (
+        frozenset(["high_fever", "skin_rash", "headache", "pain_behind_the_eyes"]),
+        "Dengue Fever",
+        "Classic dengue triad detected. Seek immediate medical attention — avoid aspirin/ibuprofen."
+    ),
+    (
+        frozenset(["fever", "skin_rash", "headache", "pain_behind_the_eyes"]),
+        "Possible Dengue",
+        "Possible dengue symptoms. Monitor platelet levels and consult a doctor urgently."
+    ),
+    (
+        frozenset(["high_fever", "chills", "sweating", "nausea"]),
+        "Possible Malaria",
+        "Cyclic fever with chills may indicate malaria. Get a blood smear test immediately."
+    ),
+    (
+        frozenset(["chest_pain", "breathlessness", "sweating", "nausea"]),
+        "Possible Cardiac Event",
+        "⚠️ EMERGENCY: Possible heart attack symptoms. Call emergency services immediately."
+    ),
+    (
+        frozenset(["cough", "high_fever", "breathlessness", "chest_pain"]),
+        "Possible Pneumonia",
+        "Respiratory distress with fever detected. Consult a doctor — chest X-ray may be needed."
+    ),
+    (
+        frozenset(["itching", "skin_rash", "nodal_skin_eruptions"]),
+        "Chickenpox",
+        "Characteristic chickenpox rash pattern detected. Avoid contact with others and rest."
+    ),
+    (
+        frozenset(["yellowing_of_eyes", "dark_urine", "nausea", "loss_of_appetite"]),
+        "Jaundice / Hepatitis",
+        "Liver-related symptoms detected. Liver function tests and ultrasound recommended."
+    ),
+    (
+        frozenset(["stiff_neck", "high_fever", "headache", "vomiting"]),
+        "Possible Meningitis",
+        "⚠️ EMERGENCY: Meningitis triad detected. Seek emergency care immediately."
+    ),
+]
+
+
+def apply_rule_based_logic(active_symptoms_set):
+    """Check rule-based overrides before ML. Returns (disease, advice) or (None, None)."""
+    for required_symptoms, disease, advice in RULE_BASED_OVERRIDES:
+        if required_symptoms.issubset(active_symptoms_set):
+            return disease, advice
+    return None, None
+
+
+# ─────────────────────────────────────────────
+# PAGE ROUTES
+# ─────────────────────────────────────────────
+
+@app.route('/')
+def index():
+    return render_template('landing.html')
+
+@app.route('/predict-page')
+def predict_page():
+    return render_template('prediction.html')
+
+@app.route('/legacy')
+def legacy():
+    return redirect(url_for('index'))
+
+@app.route('/upload-report', methods=['GET', 'POST'])
+def upload_report():
+    if request.method == 'POST':
+        # 1. Try to get direct text input first
+        raw_text = request.form.get('report_text', '').strip()
+        
+        # 2. If no text, try to extract from file
+        if not raw_text:
+            if 'report_file' not in request.files:
+                flash("No file or text provided", "error")
+                return redirect(request.url)
+            
+            file = request.files['report_file']
+            if file.filename == '' or not file:
+                flash("No selected file or text provided", "error")
+                return redirect(request.url)
+                
+            filename = secure_filename(file.filename)
+            file_bytes = file.read()
+            
+            try:
+                raw_text = extract_text(file_bytes, filename)
+            except Exception as e:
+                flash(f"Error processing file: {str(e)}", "error")
+                return redirect(request.url)
+        
+        # 3. Analyze the extracted/provided text
+        if not raw_text:
+            flash("No content to analyze.", "error")
+            return redirect(request.url)
+            
+        try:
+            clean_txt = clean_text(raw_text)
+            results = analyze_text(clean_txt)
+            summary = generate_summary(results)
+            
+            return render_template('report_analysis.html', results=results, summary=summary)
+            
+        except Exception as e:
+            flash(f"Error analyzing report: {str(e)}", "error")
+            return redirect(request.url)
+                
+    return render_template('upload_report.html')
+
+
+# ─────────────────────────────────────────────
+# API ROUTES
+# ─────────────────────────────────────────────
+
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({
+        "status": "ok",
+        "model_loaded": model is not None,
+        "symptoms_count": len(symptom_columns),
+        "db_connected": collection is not None
+    })
+
+
+@app.route('/symptoms', methods=['GET'])
+def get_symptoms():
+    """Return all symptom names in a human-readable, sorted format."""
+    readable = sorted([s.replace("_", " ").title() for s in symptom_columns])
+    return jsonify({"symptoms": readable, "count": len(readable)})
+
+
 @app.route('/predict', methods=['POST'])
 def predict():
-    data = request.json
-    user_symptoms = data.get('symptoms', [])
-    
-    print(f"Received symptoms: {user_symptoms}")
-
     if not model:
         return jsonify({"error": "Model not loaded"}), 500
-        
-    # 1. Prepare Input
+
+    data = request.json
+    user_symptoms = data.get('symptoms', [])
+
+    print(f"Received symptoms: {user_symptoms}")
+
+    # 1. Prepare zero-filled input vector
     input_vector = {col: 0 for col in symptom_columns}
-    
-    # 2. Fill inputs
+
+    # 2. Map user symptoms to internal column names
+    active_symptoms_set = set()
     for s in user_symptoms:
         internal_name = s.lower().strip().replace(" ", "_")
         if internal_name in input_vector:
             input_vector[internal_name] = 1
-            
-    # 3. Predict
+            active_symptoms_set.add(internal_name)
+        else:
+            print(f"[WARN] Unknown symptom (ignored): {s}")
+
+    # 3. Rule-based override check (Step 6)
+    rule_disease, rule_advice = apply_rule_based_logic(active_symptoms_set)
+
+    # 4. ML Prediction
     input_df = pd.DataFrame([input_vector])
     prediction = model.predict(input_df)[0]
-    probabilities = model.predict_proba(input_df)
+    probabilities = model.predict_proba(input_df)[0]
     confidence = float(probabilities.max())
-    
-    # 4. Log to MongoDB
-    try:
-        log_data = {
-            "timestamp": datetime.datetime.now(),
-            "symptoms_input": user_symptoms,
-            "prediction": prediction,
-            "confidence": confidence,
-            "source": "website"
-        }
-        collection.insert_one(log_data)
-        print("✅ Logged prediction to MongoDB")
-    except Exception as e:
-        print(f"⚠️ MongoDB Error: {e}")
 
-    # 5. Send Answer
+    # 5. Top-3 predictions (Step 3)
+    top3_idx = probabilities.argsort()[-3:][::-1]
+    classes = model.classes_
+    top3 = [
+        {
+            "disease": str(classes[i]),
+            "probability": round(float(probabilities[i]) * 100, 1)
+        }
+        for i in top3_idx
+    ]
+
+    # 6. Apply rule override as #1 if triggered
+    rule_triggered = rule_disease is not None
+    final_disease   = rule_disease if rule_triggered else prediction
+    final_advice    = rule_advice  if rule_triggered else "This is an AI prediction. Always consult a qualified physician."
+
+    print(f"[PRED] {final_disease} ({confidence*100:.1f}%) | Rule override: {rule_triggered}")
+
+    # 7. Log to MongoDB (optional)
+    if collection is not None:
+        try:
+            log_data = {
+                "timestamp": datetime.datetime.now(),
+                "symptoms_input": user_symptoms,
+                "prediction": final_disease,
+                "confidence": confidence,
+                "rule_triggered": rule_triggered,
+                "source": "website"
+            }
+            collection.insert_one(log_data)
+        except Exception as e:
+            print(f"[WARN] MongoDB log error: {e}")
+
+    # 8. Return enriched response
     return jsonify({
-        "disease": prediction,
-        "confidence": f"{confidence * 100:.2f}%"
+        "disease": final_disease,
+        "confidence": f"{confidence * 100:.2f}%",
+        "confidence_raw": confidence,
+        "top3": top3,
+        "rule_triggered": rule_triggered,
+        "advice": final_advice
     })
 
+
+# 404 handler
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({"error": "Not found"}), 404
+
+
 if __name__ == '__main__':
-    print("🚀 Starting Server with Database...")
-    app.run(debug=True, port=5000)
+    print("[START] Starting PredictoAI Server on http://localhost:5000")
+    app.run(debug=DEBUG, port=5000)

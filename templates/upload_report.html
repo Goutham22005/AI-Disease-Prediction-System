@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Medical Report Explainer — PredictoAI</title>
+  <meta name="description" content="Upload your medical report for an instant AI-powered explanation." />
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* ── TOKENS ──────────────────────────────────────── */
+    :root {
+      --bg:         #07070f;
+      --bg2:        #0e0e1a;
+      --surface:    rgba(255,255,255,0.04);
+      --surface-hi: rgba(255,255,255,0.07);
+      --border:     rgba(255,255,255,0.09);
+      --border-hi:  rgba(124,58,237,0.4);
+      --accent-p:   #7c3aed;
+      --accent-c:   #06b6d4;
+      --accent-g:   #10b981;
+      --danger:     #ef4444;
+      --warning:    #f59e0b;
+      --text:       #e8e8f5;
+      --text-muted: #7878a0;
+      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
+      --radius:     24px;
+      --radius-sm:  12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      perspective: 1000px; /* For 3D Effects */
+    }
+
+    /* ── BLOBS ───────────────────────────────────────── */
+    .blob-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.15;
+      animation: blobPulse 8s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .blob-1 { width: 600px; height: 600px; background: #7c3aed; top: -180px; left: -100px; }
+    .blob-2 { width: 500px; height: 500px; background: #06b6d4; bottom: -120px; right: -80px; animation-delay: 3s; }
+    @keyframes blobPulse { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.15) translate(20px, 30px); } }
+
+    /* ── NAVBAR ──────────────────────────────────────── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 40px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      background: rgba(7,7,15,0.75);
+      border-bottom: 1px solid var(--border);
+      animation: navFadeDown 0.8s ease backwards;
+    }
+    @keyframes navFadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .nav-logo {
+      font-size: 19px;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-back {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.3s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-tag {
+      font-size: 11px;
+      color: var(--accent-p);
+      background: rgba(124,58,237,0.1);
+      border: 1px solid rgba(124,58,237,0.25);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    @media (max-width: 600px) { .navbar { padding: 14px 20px; } .nav-back span { display: none; } }
+
+    /* ── MAIN LAYOUT ─────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── 3D UPLOAD CARD ─────────────────────────────── */
+    .upload-container {
+      width: 100%;
+      max-width: 680px;
+      perspective: 1200px;
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    }
+    
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 48px;
+      backdrop-filter: blur(24px);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      transform-style: preserve-3d;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+      position: relative;
+    }
+    
+    /* Animated Gradient Border Wrap */
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: calc(var(--radius) + 1px);
+      background: linear-gradient(135deg, var(--accent-p), transparent 40%, transparent 60%, var(--accent-c));
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      animation: rotateGrad 6s linear infinite;
+    }
+    .glass-card:hover::before { opacity: 1; }
+    
+    @keyframes rotateGrad { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+
+    /* Header */
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      margin-bottom: 36px;
+      transform: translateZ(30px); /* 3D pop */
+    }
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      box-shadow: 0 0 30px rgba(6,182,212,0.4);
+      position: relative;
+    }
+    .card-icon::after {
+      content: ''; position: absolute; inset: 0; border-radius: 16px; box-shadow: inset 0 0 15px rgba(255,255,255,0.4); pointer-events: none;
+    }
+    .card-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+      color: #fff;
+    }
+    .card-title span {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .card-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Flashes */
+    .flash-container { transform: translateZ(20px); margin-bottom: 24px; }
+    .flash {
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: slideDownFlash 0.4s ease;
+    }
+    .flash.error { background: rgba(239,68,68,0.1); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+    @keyframes slideDownFlash { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+
+    /* ── 3D DRAG AREA ────────────────────────────────── */
+    .drop-area {
+      position: relative;
+      border: 2px dashed rgba(255,255,255,0.15);
+      border-radius: var(--radius-sm);
+      padding: 60px 40px;
+      background: rgba(0,0,0,0.2);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateZ(40px);
+      box-shadow: inset 0 0 0 0 rgba(6, 182, 212, 0);
+    }
+    .drop-area:hover, .drop-area.dragover {
+      border-color: var(--accent-c);
+      background: rgba(6, 182, 212, 0.04);
+      box-shadow: inset 0 0 40px rgba(6, 182, 212, 0.1), 0 20px 40px rgba(0,0,0,0.3);
+      transform: translateZ(50px) scale(1.02);
+    }
+    
+    /* Scanner animation effect on hover */
+    .drop-area::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(6,182,212,0.1), transparent);
+      transform: translateY(-100%);
+      transition: transform 0.5s;
+      pointer-events: none;
+    }
+    .drop-area:hover::before { animation: scanLine 2s linear infinite; }
+    @keyframes scanLine { 0% { transform: translateY(-100%); } 100% { transform: translateY(100%); } }
+
+    .drop-icon-wrap {
+      width: 80px; height: 80px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 36px;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .drop-area:hover .drop-icon-wrap { transform: scale(1.1) rotate(-5deg); background: rgba(6,182,212,0.1); border-color: var(--accent-c); }
+    
+    .drop-label { font-size: 18px; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .drop-sublabel { font-size: 13px; color: var(--text-muted); }
+    .file-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; z-index: 10; }
+
+    /* ── FILE SELECTED ───────────────────────────────── */
+    .file-selected {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(16,185,129,0.05);
+      border: 1px solid rgba(16,185,129,0.3);
+      border-radius: var(--radius-sm);
+      padding: 20px 24px;
+      transform: translateZ(40px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes popIn { from { opacity: 0; transform: translateZ(40px) scale(0.9); } to { opacity: 1; transform: translateZ(40px) scale(1); } }
+    
+    .file-info { display: flex; align-items: center; gap: 16px; }
+    .file-icon { font-size: 32px; filter: drop-shadow(0 0 10px rgba(16,185,129,0.5)); }
+    .file-name { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .file-meta { font-size: 12px; color: #34d399; font-weight: 500;}
+    
+    .remove-file {
+      background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: all 0.2s;
+    }
+    .remove-file:hover { background: var(--danger); color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(239,68,68,0.4); }
+
+    /* ── BUTTON ──────────────────────────────────────── */
+    .btn-submit {
+      width: 100%;
+      padding: 18px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(124,58,237,0.3);
+      margin-top: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transform: translateZ(30px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-submit::after {
+      content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(255,255,255,0.2), transparent); opacity: 0; transition: opacity 0.3s;
+    }
+    .btn-submit:hover:not(:disabled) {
+      transform: translateZ(40px) translateY(-2px);
+      box-shadow: 0 15px 40px rgba(124,58,237,0.5);
+    }
+    .btn-submit:hover::after { opacity: 1; }
+    .btn-submit:disabled {
+      background: rgba(255,255,255,0.05); color: var(--text-muted); box-shadow: none; cursor: not-allowed; border: 1px solid var(--border);
+    }
+    
+    /* Spinner */
+    .spinner {
+      display: none;
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s cubic-bezier(0.6, 0.2, 0.4, 0.8) infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Text Input ────────────────────────────────── */
+    .divider {
+      display: flex; align-items: center; text-align: center; margin: 24px 0; color: var(--text-muted); font-size: 13px; font-weight: 600;
+    }
+    .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px dashed rgba(255,255,255,0.1); }
+    .divider span { padding: 0 16px; }
+
+    .text-input {
+      width: 100%; height: 120px; background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 16px; color: var(--text); font-family: inherit;
+      font-size: 14px; resize: vertical; transition: border-color 0.3s;
+    }
+    .text-input:focus { outline: none; border-color: var(--accent-p); background: rgba(124,58,237,0.05); }
+    .text-input::placeholder { color: var(--text-muted); }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      position: relative; z-index: 1; border-top: 1px solid var(--border); padding: 24px 40px;
+      font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    @media (max-width: 600px) { footer { padding: 16px; } }
+  </style>
+</head>
+<body>
+
+  <!-- Background Blobs -->
+  <div class="blob-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <a href="/" class="nav-logo">PredictoAI®</a>
+    <div class="nav-actions">
+      <span class="nav-tag">AI OCR Engine</span>
+      <a href="/predict-page" class="nav-back"><span>← Disease Predictor</span></a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+    <div class="upload-container">
+      <div class="glass-card" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.15">
+        
+        <div class="card-header">
+          <div class="card-icon">📄</div>
+          <div>
+            <h1 class="card-title">Medical <span>Report Explainer</span></h1>
+            <p class="card-subtitle">Upload your unstructured lab tests or blood work. Our AI vision model extracts raw parameters and translates them into understandable human insights.</p>
+          </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-container">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">
+                  <span>⚠️</span> {{ message }}
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form id="uploadForm" action="/upload-report" method="POST" enctype="multipart/form-data">
+          
+          <div class="drop-area" id="dropArea">
+            <input type="file" name="report_file" id="fileInput" class="file-input" accept=".pdf,.png,.jpg,.jpeg">
+            <div class="drop-icon-wrap"><span class="drop-icon">☁️</span></div>
+            <div class="drop-label">Drag & Drop or Click to Upload</div>
+            <div class="drop-sublabel">PDF, PNG, JPG (High Resolution Recommended)</div>
+          </div>
+
+          <div class="file-selected" id="fileSelected">
+            <div class="file-info">
+              <span class="file-icon">✨</span>
+              <div>
+                <div class="file-name" id="fileNameDisplay">report.pdf</div>
+                <div class="file-meta">Ready for AI Analysis</div>
+              </div>
+            </div>
+            <button type="button" class="remove-file" id="removeBtn">Discard</button>
+          </div>
+
+          <div class="divider"><span>OR</span></div>
+          <textarea name="report_text" id="reportText" class="text-input" placeholder="Paste your raw medical report text here instead of uploading a file..."></textarea>
+
+          <button type="submit" class="btn-submit" id="submitBtn" disabled>
+            <span class="spinner" id="spinner"></span>
+            <span id="btnText">Initiate Scan</span>
+          </button>
+        </form>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>© 2025 PredictoAI · Vision Pipeline</span>
+    <span>Powered by Tesseract & NLP</span>
+  </footer>
+
+  <!-- Vanilla Tilt for 3D Interaction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+  
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropArea = document.getElementById('dropArea');
+    const fileSelected = document.getElementById('fileSelected');
+    const fileNameDisplay = document.getElementById('fileNameDisplay');
+    const removeBtn = document.getElementById('removeBtn');
+    const uploadForm = document.getElementById('uploadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const btnText = document.getElementById('btnText');
+    const reportText = document.getElementById('reportText');
+
+    // Drag interactions
+    ['dragenter', 'dragover'].forEach(eventName => {
+      fileInput.addEventListener(eventName, () => dropArea.classList.add('dragover'), false)
+    });
+    ['dragleave', 'drop'].forEach(eventName => {
+      fileInput.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false)
+    });
+
+    // Handle Selection
+    fileInput.addEventListener('change', function() {
+      if (this.files && this.files.length > 0) {
+        fileNameDisplay.textContent = this.files[0].name;
+        dropArea.style.display = 'none';
+        fileSelected.style.display = 'flex';
+        submitBtn.disabled = false;
+        submitBtn.style.background = "var(--grad)";
+        btnText.textContent = "Commence AI Analysis";
+        reportText.style.opacity = '0.4';
+      }
+    });
+
+    // Handle Direct Text Input
+    reportText.addEventListener('input', function() {
+      if (this.value.trim().length > 5) {
+        submitBtn.disabled = false;
+        submitBtn.style.background = "var(--grad)";
+        btnText.textContent = "Analyze Text";
+        dropArea.style.opacity = '0.4';
+      } else if (!fileInput.value) {
+        submitBtn.disabled = true;
+        submitBtn.style.background = "";
+        btnText.textContent = "Initiate Scan";
+        dropArea.style.opacity = '1';
+      }
+    });
+
+    // Remove file
+    removeBtn.addEventListener('click', function(e) {
+      e.preventDefault();
+      fileInput.value = '';
+      dropArea.style.display = 'block';
+      fileSelected.style.display = 'none';
+      submitBtn.disabled = (reportText.value.trim().length <= 5);
+      if (!submitBtn.disabled) btnText.textContent = "Analyze Text";
+      submitBtn.style.background = submitBtn.disabled ? "" : "var(--grad)";
+      reportText.style.opacity = '1';
+    });
+
+    // Form submission
+    uploadForm.addEventListener('submit', function(e) {
+      if(fileInput.files.length === 0 && reportText.value.trim().length === 0) {
+        e.preventDefault();
+        return;
+      }
+      submitBtn.disabled = true;
+      removeBtn.style.display = 'none';
+      spinner.style.display = 'block';
+      btnText.textContent = 'Processing Explainer Engine...';
+      const meta = document.querySelector('.file-meta');
+      if (meta) meta.textContent = "Extracting knowledge graphs...";
+    });
+  </script>
+</body>
+</html>

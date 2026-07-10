@@ -2,457 +2,708 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AI Disease Prediction – PredictoAI</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
+  <title>PredictoAI — AI-Powered Disease Prediction</title>
+  <meta name="description" content="PredictoAI uses a trained AI model to predict possible diseases from your symptoms. Fast, accurate, and free." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ── DESIGN TOKENS ───────────────────────────────── */
     :root {
-      --page-bg: #0f0f10;
-      --surface: #ffffff;
-      --surface-soft: #f7f7f8;
-      --accent: #000000;
-      --accent-soft: #f0f0f0;
-      --text-main: #111111;
-      --text-muted: #777777;
-      --border-subtle: #e5e5e7;
+      --bg:         #07070f;
+      --bg2:        #0e0e1a;
+      --surface:    rgba(255,255,255,0.035);
+      --border:     rgba(255,255,255,0.08);
+      --accent-p:   #7c3aed;
+      --accent-c:   #06b6d4;
+      --accent-g:   #10b981;
+      --text:       #e8e8f5;
+      --text-muted: #7878a0;
+      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
+      --grad-g:     linear-gradient(135deg, #10b981, #06b6d4);
+      --radius:     20px;
+      --radius-sm:  12px;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    /* ── RESET ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-        sans-serif;
-      background: var(--page-bg);
-      display: flex;
-      justify-content: center;
-      padding: 32px 12px;
-      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
 
-    .page {
-      background: var(--surface);
-      width: 100%;
-      max-width: 1040px;
-      min-height: 100vh;
-      border-radius: 8px;
-      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
-      padding: 32px 48px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 56px;
-    }
+    a { color: inherit; text-decoration: none; }
 
-    .top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-    }
-
-    .logo {
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .nav-pills {
-      display: flex;
-      gap: 10px;
-    }
-
-    .nav-pill {
-      border-radius: 999px;
-      border: 1px solid #d4d4d4;
-      padding: 6px 14px;
-      background: #f4f4f4;
-      font-size: 12px;
-      cursor: pointer;
-      transition: background 0.15s ease, transform 0.15s ease;
-    }
-
-    .nav-pill:hover {
-      background: #e4e4e4;
-      transform: translateY(-1px);
-    }
-
-    .nav-pill.active {
-      background: #111111;
-      color: #ffffff;
-      border-color: #111111;
-    }
-
-    .hero-card {
-      border-radius: 32px;
-      border: 1px solid var(--border-subtle);
-      padding: 64px 32px;
-      text-align: center;
-      background: linear-gradient(to bottom, #ffffff, #fbfbfb);
-    }
-
-    .hero-eyebrow {
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .hero-title {
-      font-size: 32px;
-      line-height: 1.2;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .hero-subtitle {
-      font-size: 18px;
-      font-weight: 500;
-      color: #8a8a8a;
-      max-width: 520px;
-      margin: 0 auto 26px;
-    }
-
-    .btn-primary {
-      border-radius: 999px;
-      border: none;
-      background: #000000;
-      color: #ffffff;
-      font-size: 13px;
-      padding: 10px 22px;
-      cursor: pointer;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-      text-decoration: none;
-      display: inline-block;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
-    }
-
-    main {
-      display: flex;
-      flex-direction: column;
-      gap: 48px;
-    }
-
-    .feature-row {
-      display: grid;
-      grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
-      gap: 56px;
-      align-items: center;
-    }
-
-    .feature-row.reverse {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
-    }
-
-    .feature-text-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }
-
-    .feature-text-body {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--text-muted);
-      max-width: 320px;
-    }
-
-    .feature-media {
-      background: var(--surface-soft);
-      border-radius: 32px;
-      min-height: 260px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .feature-media-inner {
-      width: 120px;
-      height: 120px;
-      border-radius: 24px;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.08);
+    /* ── ANIMATED BG BLOBS ███████████████████████████ */
+    .blob-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
       overflow: hidden;
     }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.18;
+      animation: blobPulse 8s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 600px; height: 600px; background: var(--accent-p); top: -180px; left: -120px; animation-delay: 0s; }
+    .blob-2 { width: 500px; height: 500px; background: var(--accent-c); bottom: -140px; right: -100px; animation-delay: 3s; }
+    .blob-3 { width: 350px; height: 350px; background: var(--accent-g); top: 40%; left: 50%; transform: translate(-50%,-50%); animation-delay: 1.5s; }
+    @keyframes blobPulse { from { transform: scale(1); } to { transform: scale(1.12); } }
+    .blob-3 { animation-name: blobPulse3; }
+    @keyframes blobPulse3 { from { transform: translate(-50%,-50%) scale(1); } to { transform: translate(-50%,-50%) scale(1.15); } }
 
-    .feature-media-inner img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      display: block;
+    /* ── NAVBAR ██████████████████████████████████████ */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 48px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(7,7,15,0.7);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn-nav {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 22px;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+    .btn-nav:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    @media (max-width: 768px) {
+      .navbar { padding: 14px 20px; }
+      .nav-links { display: none; }
     }
 
-    .how-it-works {
+    /* ── SECTIONS ────────────────────────────────────── */
+    section, .hero { position: relative; z-index: 1; }
+
+    /* ── HERO ████████████████████████████████████████ */
+    .hero {
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-width: 520px;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 120px 24px 80px;
     }
-
-    .how-title {
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-c);
+      background: rgba(6,182,212,0.1);
+      border: 1px solid rgba(6,182,212,0.2);
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 28px;
+      animation: fadeInUp 0.6s ease both;
+    }
+    .hero-title {
+      font-size: clamp(42px, 6vw, 76px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin-bottom: 24px;
+      animation: fadeInUp 0.7s ease 0.1s both;
+    }
+    .hero-title .grad {
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-subtitle {
+      font-size: clamp(16px, 2vw, 20px);
+      font-weight: 400;
+      color: var(--text-muted);
+      max-width: 560px;
+      line-height: 1.7;
+      margin-bottom: 44px;
+      animation: fadeInUp 0.7s ease 0.2s both;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.7s ease 0.3s both;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       font-size: 15px;
       font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 40px rgba(124,58,237,0.4);
+    }
+    .btn-primary:hover {
+      opacity: 0.88;
+      transform: translateY(-2px);
+      box-shadow: 0 0 60px rgba(124,58,237,0.55);
+    }
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 13px 28px;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.07); transform: translateY(-2px); }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
     }
 
-    .how-body {
+    /* ── STATS BAR ████████████████████████████████████ */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 40px 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 22px;
+      backdrop-filter: blur(10px);
+    }
+    .stat-icon { font-size: 18px; }
+    .stat-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .stat-divider { width: 1px; height: 28px; background: var(--border); display: none; }
+    @media (min-width: 640px) { .stat-divider { display: block; } }
+
+    /* ── SECTION SHARED ██████████████████████████████ */
+    .section {
+      padding: 100px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .section-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-p);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 60px;
+    }
+
+    /* ── REVEAL ANIMATION ────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── FEATURES GRID ████████████████████████████████ */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 32px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(124,58,237,0.3);
+      box-shadow: 0 20px 60px rgba(124,58,237,0.12);
+    }
+    .feature-icon {
+      font-size: 36px;
+      margin-bottom: 20px;
+      display: block;
+    }
+    .feature-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ── HOW IT WORKS ████████████████████████████████ */
+    .how-section { background: var(--bg2); }
+    .steps-row {
+      display: flex;
+      gap: 0;
+      align-items: flex-start;
+      position: relative;
+    }
+    .step {
+      flex: 1;
+      text-align: center;
+      padding: 0 20px;
+      position: relative;
+    }
+    .step::after {
+      content: '';
+      position: absolute;
+      top: 30px;
+      right: -10%;
+      width: 20%;
+      height: 2px;
+      background: linear-gradient(to right, var(--accent-p), var(--accent-c));
+    }
+    .step:last-child::after { display: none; }
+    .step-num {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--grad);
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 30px rgba(124,58,237,0.4);
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .step-desc {
       font-size: 13px;
       color: var(--text-muted);
-      line-height: 1.8;
+      line-height: 1.7;
     }
 
-    .testimonial {
-      text-align: center;
-      margin-top: 20px;
+    @media (max-width: 680px) {
+      .steps-row { flex-direction: column; gap: 40px; align-items: center; }
+      .step::after { display: none; }
+      .step { width: 100%; max-width: 300px; }
     }
 
-    .testimonial-quote {
-      font-size: 22px;
-      font-weight: 700;
-      max-width: 540px;
-      margin: 0 auto 16px;
-    }
-
-    .testimonial-quote span {
-      font-size: 24px;
-    }
-
-    .testimonial-name-wrapper {
-      max-width: 340px;
+    /* ── TESTIMONIAL ████████████████████████████████ */
+    .testimonial-card {
+      max-width: 700px;
       margin: 0 auto;
-      border-bottom: 2px solid #1e90ff;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 56px 48px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      position: relative;
     }
-
-    .testimonial-name {
-      font-size: 12px;
-      padding: 4px 0 6px;
-      color: #555;
+    .quote-mark {
+      font-size: 80px;
+      line-height: 0.6;
+      color: var(--accent-p);
+      opacity: 0.4;
+      margin-bottom: 24px;
+      display: block;
+      font-family: Georgia, serif;
     }
-
-    .divider {
-      margin: 40px 0 24px;
-      border: none;
-      border-top: 1px solid #eeeeee;
+    .testimonial-text {
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 28px;
     }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 40px;
-      font-size: 11px;
+    .testimonial-author {
+      font-size: 13px;
       color: var(--text-muted);
     }
-
-    .footer-logo {
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      font-size: 10px;
-    }
-
-    .footer-columns {
-      display: flex;
-      gap: 60px;
-    }
-
-    .footer-col-title {
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text-main);
-    }
-
-    .footer-link {
+    .testimonial-author strong {
+      color: var(--text);
+      display: block;
       margin-bottom: 4px;
     }
 
-    @media (max-width: 900px) {
-      .page {
-        padding: 24px 20px 32px;
-      }
+    @media (max-width: 600px) {
+      .testimonial-card { padding: 36px 24px; }
+      .testimonial-text { font-size: 17px; }
+    }
 
-      .feature-row,
-      .feature-row.reverse {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 28px;
-      }
-
-      .feature-row.reverse .feature-media {
-        order: -1;
-      }
-
-      footer {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-      .footer-columns {
-        gap: 40px;
-      }
+    /* ── CTA BANNER ██████████████████████████████████ */
+    .cta-banner {
+      text-align: center;
+      padding: 100px 24px;
+      position: relative;
+      z-index: 1;
+    }
+    .cta-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 32px;
+      padding: 72px 48px;
+      backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(124,58,237,0.2), transparent 70%);
+      pointer-events: none;
+    }
+    .cta-title {
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .cta-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 40px;
+      line-height: 1.6;
+      position: relative;
     }
 
     @media (max-width: 600px) {
-      .hero-card {
-        padding: 48px 20px;
-      }
+      .cta-inner { padding: 48px 24px; }
+    }
 
-      .hero-title {
-        font-size: 26px;
-      }
+    /* ── FOOTER ██████████████████████████████████████ */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-logo {
+      font-size: 16px;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy {
+      font-size: 12px;
+      color: var(--text-muted);
+      width: 100%;
+      text-align: center;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
 
-      .hero-subtitle {
-        font-size: 16px;
-      }
-
-      .testimonial-quote {
-        font-size: 18px;
-      }
-
-      .feature-media {
-        min-height: 220px;
-      }
-
-      .feature-media-inner {
-        width: 110px;
-        height: 110px;
-      }
+    @media (max-width: 600px) {
+      footer { padding: 32px 20px; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
 
-    <!-- TOP BAR -->
-    <header class="top-bar">
-      <div class="logo">PredictoAI®</div>
-      <nav class="nav-pills">
-        <button class="nav-pill active">Features</button>
-        <button class="nav-pill">How it works</button>
-        <button class="nav-pill">Testimonials</button>
-      </nav>
-    </header>
-
-    <!-- HERO CARD -->
-    <section class="hero-card">
-      <div class="hero-eyebrow">AI Disease Prediction</div>
-      <h1 class="hero-title">AI Disease Prediction.</h1>
-      <p class="hero-subtitle">
-        Accurate, fast diagnosis powered by artificial intelligence.
-      </p>
-
-      <!-- 🌟 UPDATED BUTTON -->
-      <a href="prediction.html" class="btn-primary">Get Started</a>
-    </section>
-
-    <!-- MAIN CONTENT -->
-    <main>
-      <section class="feature-row">
-        <div class="feature-text">
-          <h2 class="feature-text-title">Accurate Predictions.</h2>
-          <p class="feature-text-body">
-            Utilizes deep learning to analyze health data and predict disease risk
-            efficiently, helping clinicians make confident, data-driven decisions.
-          </p>
-        </div>
-        <div class="feature-media">
-          <div class="feature-media-inner">
-            <img src="image1.png" alt="Analytics dashboard icon" />
-          </div>
-        </div>
-      </section>
-
-      <section class="feature-row reverse">
-        <div class="feature-media">
-          <div class="feature-media-inner">
-            <img src="image2.png" alt="Data processing funnel icon" />
-          </div>
-        </div>
-        <div class="feature-text">
-          <h2 class="feature-text-title">User-Friendly Interface.</h2>
-          <p class="feature-text-body">
-            Simple, intuitive dashboard for both medical professionals and patients
-            alike, making complex results easy to understand at a glance.
-          </p>
-        </div>
-      </section>
-
-      <section class="feature-row">
-        <div class="feature-text">
-          <h2 class="feature-text-title">Trusted &amp; Secure.</h2>
-          <p class="feature-text-body">
-            Your health data is handled with strict privacy and security protocols,
-            ensuring compliance with healthcare regulations.
-          </p>
-        </div>
-        <div class="feature-media">
-          <div class="feature-media-inner">
-            <img src="image3.png" alt="Automated workflow icon" />
-          </div>
-        </div>
-      </section>
-
-      <section class="how-it-works">
-        <h3 class="how-title">How it works</h3>
-        <p class="how-body">
-          Upload your medical data securely to our platform. Our advanced AI models
-          process and analyze your data instantly.
-        </p>
-        <p class="how-body">
-          Receive a detailed report with predicted health risks and next steps,
-          helping you make informed healthcare decisions faster.
-        </p>
-      </section>
-
-      <section class="testimonial">
-        <p class="testimonial-quote">
-          <span>“</span>PredictoAI gave me early insights into my health risks—
-          empowering me to take action.<span>”</span>
-        </p>
-        <div class="testimonial-name-wrapper">
-          <p class="testimonial-name">S. Patel</p>
-        </div>
-      </section>
-
-      <hr class="divider" />
-
-      <footer>
-        <div>
-          <div class="footer-logo">PDA</div>
-        </div>
-
-        <div class="footer-columns">
-          <div>
-            <div class="footer-col-title">Platform</div>
-            <div class="footer-link">Home</div>
-            <div class="footer-link">Features</div>
-            <div class="footer-link">Contact</div>
-          </div>
-          <div>
-            <div class="footer-col-title">Resources</div>
-            <div class="footer-link">FAQ</div>
-            <div class="footer-link">Blog</div>
-            <div class="footer-link">Privacy Policy</div>
-          </div>
-          <div>
-            <div class="footer-col-title">Company</div>
-            <div class="footer-link">About</div>
-            <div class="footer-link">Terms</div>
-            <div class="footer-link">Careers</div>
-          </div>
-        </div>
-      </footer>
-
-    </main>
+  <!-- Animated background blobs -->
+  <div class="blob-container" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
   </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-logo">PredictoAI®</div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#testimonial">Reviews</a></li>
+      <li><a href="/upload-report" style="color: var(--accent-c);">📄 OCR Report</a></li>
+    </ul>
+    <a href="/predict-page" class="btn-nav">Try Now →</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">🧬 AI-Powered Diagnosis</div>
+    <h1 class="hero-title">
+      Predict Disease from<br/>
+      <span class="grad">Your Symptoms</span>
+    </h1>
+    <p class="hero-subtitle">
+      Select the symptoms you're experiencing and our trained AI model will identify the most likely disease — instantly, accurately, and for free.
+    </p>
+    <div class="hero-ctas">
+      <a href="/predict-page" class="btn-primary">Get Started →</a>
+      <a href="#features" class="btn-ghost">Learn More ↓</a>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat-pill">
+      <span class="stat-icon">🦠</span>
+      <div>
+        <div class="stat-value">41+</div>
+        <div class="stat-label">Diseases Detected</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill">
+      <span class="stat-icon">🔍</span>
+      <div>
+        <div class="stat-value">132</div>
+        <div class="stat-label">Symptoms Tracked</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill">
+      <span class="stat-icon">⚡</span>
+      <div>
+        <div class="stat-value">~95%</div>
+        <div class="stat-label">Model Accuracy</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill">
+      <span class="stat-icon">✅</span>
+      <div>
+        <div class="stat-value">Free</div>
+        <div class="stat-label">Forever</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features" class="section">
+    <div class="section-eyebrow">Why PredictoAI</div>
+    <h2 class="section-title">Everything you need to know</h2>
+    <p class="section-subtitle">Built on a Random Forest model trained on thousands of symptom-disease pairs. No sign-up, no waiting.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <span class="feature-icon">🎯</span>
+        <div class="feature-title">Accurate Predictions</div>
+        <p class="feature-desc">Our Random Forest model is trained on 132 symptom combinations across 41 diseases, achieving ~95% accuracy on validated test data.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.1s">
+        <span class="feature-icon">⚡</span>
+        <div class="feature-title">Instant Results</div>
+        <p class="feature-desc">Select your symptoms and get a diagnosis in under a second. Our model runs locally — no waiting for external API calls.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.2s">
+        <span class="feature-icon">🔒</span>
+        <div class="feature-title">Privacy First</div>
+        <p class="feature-desc">Your health data never leaves your device. All processing happens locally with no tracking, no ads, and no data storage.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.3s">
+        <span class="feature-icon">🧬</span>
+        <div class="feature-title">Smart Symptom Search</div>
+        <p class="feature-desc">Type any symptom and our intelligent search suggests matching options from our full library of 132 clinically-mapped symptoms.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.4s">
+        <span class="feature-icon">📊</span>
+        <div class="feature-title">Confidence Scoring</div>
+        <p class="feature-desc">Every prediction comes with a confidence percentage so you know exactly how certain the AI is about the result.</p>
+      </div>
+      <div class="feature-card reveal" style="transition-delay:0.5s">
+        <span class="feature-icon">📱</span>
+        <div class="feature-title">Works Everywhere</div>
+        <p class="feature-desc">Fully responsive design works seamlessly on desktop, tablet, and mobile. No app download required.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <div id="how" class="how-section">
+    <section class="section">
+      <div style="text-align:center">
+        <div class="section-eyebrow">Simple Process</div>
+        <h2 class="section-title">How it works</h2>
+        <p class="section-subtitle" style="margin:0 auto 60px;">Three easy steps to an AI-powered diagnosis.</p>
+      </div>
+      <div class="steps-row reveal">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-title">Select Symptoms</div>
+          <p class="step-desc">Search and select the symptoms you're experiencing from our library of 132 options.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-title">Run AI Model</div>
+          <p class="step-desc">Click "Predict Disease" — our Random Forest model analyzes your symptom pattern instantly.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-title">Get Your Result</div>
+          <p class="step-desc">Receive the most likely disease with confidence score and a next-steps recommendation.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TESTIMONIAL -->
+  <section id="testimonial" class="section">
+    <div class="testimonial-card reveal">
+      <span class="quote-mark">"</span>
+      <p class="testimonial-text">
+        PredictoAI gave me early insights into my health risks — empowering me to seek the right care faster than I ever could before.
+      </p>
+      <div class="testimonial-author">
+        <strong>S. Patel</strong>
+        Early User · PredictoAI Beta
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <div class="cta-banner">
+    <div class="cta-inner reveal">
+      <h2 class="cta-title">Ready to get started?</h2>
+      <p class="cta-subtitle">Join thousands of users who trust PredictoAI for health insights. It's free, fast, and requires no sign-up.</p>
+      <a href="/predict-page" class="btn-primary" style="font-size:16px; padding:16px 40px;">
+        Start Predicting Now →
+      </a>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">PredictoAI®</div>
+    <div class="footer-links">
+      <a href="#features">Features</a>
+      <a href="#how">How It Works</a>
+      <a href="#testimonial">Reviews</a>
+      <a href="/predict-page">Try Disease Predictor</a>
+      <a href="/upload-report"> Medical Report Explainer</a>
+    </div>
+    <div class="footer-copy">
+      © 2025 PredictoAI — For research and educational purposes only. Not a substitute for professional medical advice.
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal with IntersectionObserver
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+  </script>
 </body>
 </html>

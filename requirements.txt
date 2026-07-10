@@ -6,3 +6,7 @@ joblib
 pymongo
 dnspython
 gunicorn
+python-dotenv
+pytesseract
+pdfplumber
+Pillow

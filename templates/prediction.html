@@ -2,580 +2,932 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AI Disease Prediction System</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-
+  <title>Predict Disease — PredictoAI</title>
+  <meta name="description" content="Select your symptoms and get an instant AI-powered disease prediction with confidence score." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    /* ── TOKENS ──────────────────────────────────────── */
     :root {
-      --bg: #f5f7fb;
-      --bg-soft: #ffffff;
-      --primary: #2563eb;
-      --accent: #059669;
-      --danger: #dc2626;
-      --border: #e2e8f0;
-      --text-main: #111827;
-      --text-muted: #6b7280;
-      --radius-lg: 16px;
-      --radius-md: 10px;
-      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.09);
+      --bg:         #07070f;
+      --bg2:        #0e0e1a;
+      --surface:    rgba(255,255,255,0.04);
+      --surface-hi: rgba(255,255,255,0.07);
+      --border:     rgba(255,255,255,0.09);
+      --border-hi:  rgba(124,58,237,0.4);
+      --accent-p:   #7c3aed;
+      --accent-c:   #06b6d4;
+      --accent-g:   #10b981;
+      --danger:     #ef4444;
+      --warning:    #f59e0b;
+      --text:       #e8e8f5;
+      --text-muted: #7878a0;
+      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
+      --radius:     20px;
+      --radius-sm:  12px;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       background: var(--bg);
-      color: var(--text-main);
+      color: var(--text);
       -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
     }
 
-    a {
-      color: var(--primary);
-      text-decoration: none;
+    /* ── BLOBS ───────────────────────────────────────── */
+    .blob-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
     }
-
-    a:hover {
-      text-decoration: underline;
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.14;
+      animation: blobPulse 8s ease-in-out infinite alternate;
     }
+    .blob-1 { width: 500px; height: 500px; background: #7c3aed; top: -180px; left: -100px; }
+    .blob-2 { width: 400px; height: 400px; background: #06b6d4; bottom: -120px; right: -80px; animation-delay: 3s; }
+    @keyframes blobPulse { from { transform: scale(1); } to { transform: scale(1.1); } }
 
-    .page {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 16px 40px;
-    }
-
-    /* Header */
-    .header {
+    /* ── NAVBAR ──────────────────────────────────────── */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
+      padding: 14px 40px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(7,7,15,0.8);
+      border-bottom: 1px solid var(--border);
     }
-
-    .logo-wrap {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: radial-gradient(circle at 30% 20%, #ffffff, #bfdbfe 55%, #60a5fa 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 20px;
-      color: #1f2937;
-      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
-    }
-
-    .logo-text-main {
-      font-weight: 600;
+    .nav-logo {
       font-size: 18px;
-      letter-spacing: 0.02em;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
-
-    .logo-text-sub {
-      font-size: 12px;
+    .nav-back {
+      font-size: 13px;
       color: var(--text-muted);
-    }
-
-    .header-right {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .tag-pill {
-      font-size: 11px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #eff6ff;
-      color: #1e3a8a;
-    }
-
-    .btn-outline {
-      font-size: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      cursor: pointer;
-      color: var(--text-main);
-      transition: 0.15s ease;
-    }
-
-    .btn-outline:hover {
-      border-color: var(--primary);
-      color: var(--primary);
-    }
-
-    @media (max-width: 768px) {
-      .header {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    /* Centered layout with only form card */
-    .layout-single {
-      display: flex;
-      justify-content: center;
-    }
-
-    .form-card {
-      width: 100%;
-      max-width: 560px;
-      background: var(--bg-soft);
-      border-radius: var(--radius-lg);
-      padding: 20px 20px 18px;
-      box-shadow: var(--shadow-soft);
-      border: 1px solid var(--border);
-    }
-
-    .form-header {
-      margin-bottom: 10px;
-    }
-
-    .form-title {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .form-subtitle {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .status {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .status-pill {
-      padding: 3px 8px;
-      border-radius: 999px;
-      border: 1px solid #bbf7d0;
-      background: #ecfdf5;
-      color: #15803d;
-      font-size: 11px;
-      display: inline-flex;
       align-items: center;
       gap: 6px;
+      transition: color 0.2s;
+    }
+    .nav-back:hover { color: var(--text); }
+    .nav-tag {
+      font-size: 11px;
+      color: var(--accent-c);
+      background: rgba(6,182,212,0.1);
+      border: 1px solid rgba(6,182,212,0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    @media (max-width: 600px) { .navbar { padding: 12px 16px; } }
+
+    /* ── MAIN LAYOUT ─────────────────────────────────── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 20px 60px;
+      position: relative;
+      z-index: 1;
     }
 
+    /* ── CONNECTION BANNER ───────────────────────────── */
+    .conn-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(239,68,68,0.1);
+      border: 1px solid rgba(239,68,68,0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #fca5a5;
+    }
+    .conn-banner.show { display: flex; }
+    .conn-banner-icon { font-size: 16px; }
+
+    /* ── PREDICTION CARD ─────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 660px;
+    }
+    .glass-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 36px 32px;
+      backdrop-filter: blur(16px);
+    }
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(124,58,237,0.4);
+    }
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
     .status-dot {
       width: 7px;
       height: 7px;
-      border-radius: 999px;
-      background: #16a34a;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse 2s infinite;
     }
-
-    form {
-      margin-top: 10px;
-      display: grid;
-      gap: 10px;
+    .status-dot.offline { background: var(--danger); animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0.4; }
     }
+    .status-text { font-size: 12px; color: var(--text-muted); }
 
-    .field-group {
-      display: grid;
-      gap: 4px;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .field-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    label {
-      font-size: 12px;
-      color: #374151;
-      font-weight: 500;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 8px 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f9fafb;
+    /* ── SYMPTOM PICKER ──────────────────────────────── */
+    .picker-label {
       font-size: 13px;
-      color: var(--text-main);
-      outline: none;
-      transition: 0.15s ease;
-      resize: vertical;
-      min-height: 36px;
-    }
-
-    input::placeholder,
-    textarea::placeholder {
-      color: #9ca3af;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      border-color: var(--primary);
-      background: #ffffff;
-      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.06);
-    }
-
-    .help-text {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .actions-row {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 4px;
-      flex-wrap: wrap;
+      justify-content: space-between;
     }
-
-    .btn-secondary {
-      border-radius: 999px;
+    .picker-count { font-weight: 400; color: var(--text-muted); font-size: 12px; }
+    .picker-wrapper {
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .picker-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-hi);
       border: 1px solid var(--border);
-      background: #f9fafb;
-      padding: 8px 12px;
-      font-size: 12px;
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: 0.15s ease;
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      transition: border-color 0.2s;
     }
-
-    .btn-secondary:hover {
-      border-color: #9ca3af;
-      background: #ffffff;
-      color: #4b5563;
+    .picker-input-row:focus-within {
+      border-color: var(--accent-p);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.12);
     }
-
-    .btn-primary {
-      border-radius: 999px;
+    .picker-search-icon { font-size: 16px; color: var(--text-muted); flex-shrink: 0; }
+    #symptom-search {
+      flex: 1;
+      background: none;
       border: none;
-      background: var(--primary);
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 500;
+      outline: none;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+    #symptom-search::placeholder { color: var(--text-muted); }
+    .picker-clear-all {
+      font-size: 12px;
+      color: var(--accent-p);
       cursor: pointer;
-      color: #ffffff;
+      white-space: nowrap;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+    .picker-clear-all:hover { text-decoration: underline; }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0; right: 0;
+      background: #13131f;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .dropdown.open { display: block; }
+    .dropdown-item {
+      padding: 10px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-top: 1px solid transparent;
+    }
+    .dropdown-item:hover, .dropdown-item.active {
+      background: rgba(124,58,237,0.12);
+      color: #c4b5fd;
+    }
+    .dropdown-item.selected { color: var(--text-muted); pointer-events: none; }
+    .dropdown-empty {
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .dropdown::-webkit-scrollbar { width: 4px; }
+    .dropdown::-webkit-scrollbar-track { background: transparent; }
+    .dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+
+    /* Tags */
+    .tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 4px;
+    }
+    .tag {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      background: #1d4ed8;
-    }
-
-    .btn-primary:disabled {
-      opacity: 0.7;
-      cursor: wait;
-    }
-
-    .btn-icon {
-      font-size: 13px;
-    }
-
-    /* Result panel */
-    .result-panel {
-      margin-top: 12px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: #f9fafb;
-      padding: 9px 10px;
-      font-size: 12px;
-    }
-
-    .result-header {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 4px;
-      flex-wrap: wrap;
-    }
-
-    .result-title {
-      font-weight: 500;
-    }
-
-    .badge {
-      font-size: 11px;
-      padding: 2px 8px;
+      background: rgba(124,58,237,0.15);
+      border: 1px solid rgba(124,58,237,0.3);
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-      color: var(--text-muted);
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #c4b5fd;
+      animation: tagIn 0.2s ease;
     }
-
-    .result-disease {
+    @keyframes tagIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .tag-remove {
+      cursor: pointer;
       font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 2px;
-      color: var(--primary);
+      color: rgba(196,181,253,0.6);
+      line-height: 1;
+      background: none;
+      border: none;
+      font-family: inherit;
+      padding: 0;
     }
+    .tag-remove:hover { color: #c4b5fd; }
 
-    .result-prob {
+    /* ── PREDICT BUTTON ──────────────────────────────── */
+    .btn-predict {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px;
+      border-radius: var(--radius-sm);
+      background: var(--grad);
+      border: none;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 24px;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(124,58,237,0.35);
+    }
+    .btn-predict:hover:not(:disabled) {
+      opacity: 0.88;
+      transform: translateY(-1px);
+      box-shadow: 0 0 50px rgba(124,58,237,0.5);
+    }
+    .btn-predict:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── RESULT CARD ─────────────────────────────────── */
+    .result-card {
+      margin-top: 24px;
+      background: var(--surface-hi);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 24px;
+      display: none;
+      animation: slideIn 0.35s ease;
+    }
+    .result-card.show { display: block; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .result-disease {
+      font-size: 22px;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.02em;
+    }
+    .confidence-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .badge-high { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-med  { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-low  { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+
+    /* Confidence bar */
+    .conf-label {
       font-size: 12px;
       color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .result-extra {
-      font-size: 11px;
-      color: var(--text-muted);
-      border-top: 1px dashed #d1d5db;
-      padding-top: 5px;
-      margin-top: 3px;
-    }
-
-    .result-warning {
-      margin-top: 6px;
-      font-size: 11px;
-      color: var(--danger);
+      margin-bottom: 6px;
       display: flex;
-      gap: 6px;
+      justify-content: space-between;
+    }
+    .conf-bar-track {
+      height: 6px;
+      background: rgba(255,255,255,0.07);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--grad);
+      width: 0%;
+      transition: width 0.8s cubic-bezier(0.25,0.8,0.25,1);
     }
 
-    .result-warning-icon {
-      font-size: 13px;
-      line-height: 1.3;
+    /* ── RULE ALERT ──────────────────────────────────────── */
+    .rule-alert {
+      display: none;
+      gap: 10px;
+      align-items: flex-start;
+      background: rgba(239,68,68,0.08);
+      border: 1px solid rgba(239,68,68,0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #fca5a5;
+      line-height: 1.6;
+      margin-bottom: 16px;
     }
+    .rule-alert.show { display: flex; }
+    .rule-alert-icon { font-size: 18px; flex-shrink: 0; }
 
-    /* Footer */
-    .footer {
-      margin-top: 22px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+    /* ── TOP-3 SECTION ───────────────────────────────────── */
+    .top3-section { margin-bottom: 20px; }
+    .top3-title {
       font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .top3-list { display: flex; flex-direction: column; gap: 10px; }
+    .top3-item { display: flex; flex-direction: column; gap: 5px; }
+    .top3-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .top3-rank {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    .rank-1 { background: rgba(124,58,237,0.25); color: #c4b5fd; }
+    .rank-2 { background: rgba(6,182,212,0.15);  color: #67e8f9; }
+    .rank-3 { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+    .top3-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+    .top3-pct  { font-size: 12px; font-weight: 600; color: var(--text-muted); min-width: 38px; text-align: right; }
+    .top3-bar-track { height: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+    .top3-bar-fill  { height: 100%; border-radius: 999px; width: 0%; transition: width 0.9s cubic-bezier(0.25,0.8,0.25,1); }
+    .fill-1 { background: linear-gradient(90deg, #7c3aed, #06b6d4); }
+    .fill-2 { background: linear-gradient(90deg, #06b6d4, #10b981); }
+    .fill-3 { background: rgba(255,255,255,0.2); }
+
+    /* ── ADVICE BLOCK ────────────────────────────────────── */
+    .advice-block {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: rgba(16,185,129,0.06);
+      border: 1px solid rgba(16,185,129,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #6ee7b7;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .advice-icon { font-size: 16px; flex-shrink: 0; }
+
+    /* Disclaimer */
+    .disclaimer {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: rgba(245,158,11,0.07);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #d4a017;
+      line-height: 1.6;
+    }
+    .disclaimer-icon { font-size: 16px; flex-shrink: 0; }
+
+    /* ── DIVIDER ─────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 28px 0;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 20px 40px;
+      font-size: 12px;
       color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (max-width: 600px) { footer { padding: 16px; } }
+
+    @media (max-width: 500px) {
+      .glass-card { padding: 24px 18px; }
+      .result-row { flex-direction: column; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="header">
-      <div class="logo-wrap">
-        <div class="logo-mark">AI</div>
-        <div>
-          <div class="logo-text-main">AI Disease Prediction System</div>
-          <div class="logo-text-sub">Symptom-based risk estimation (Academic Project)</div>
-        </div>
+
+  <!-- Background blobs -->
+  <div class="blob-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-logo">PredictoAI®</div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <a href="/upload-report" class="nav-back">📄 OCR Report</a>
+      <span class="nav-tag">Random Forest Model</span>
+      <a href="/" class="nav-back">← Back to Home</a>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+    <div class="card">
+
+      <!-- Connection error banner -->
+      <div class="conn-banner" id="conn-banner">
+        <span class="conn-banner-icon">⚡</span>
+        <span>
+          Cannot connect to the API. Make sure the backend is running:
+          <code style="background:rgba(239,68,68,0.15);padding:2px 6px;border-radius:4px;font-size:12px;">python api.py</code>
+        </span>
       </div>
-      <div class="header-right">
-        <div class="tag-pill">Model: Random Forest</div>
-        <button class="btn-outline">View Technical Report</button>
-      </div>
-    </header>
 
-    <main class="layout-single">
-      <section class="form-card">
-        <div class="form-header">
-          <div class="form-title">Run a prediction</div>
-          <div class="form-subtitle">
-            Fill the details below and click <strong>Predict Disease</strong> to view the model output.
-          </div>
-          <div class="status">
-            <div class="status-pill">
-              <span class="status-dot"></span>
-              Model status: Online (demo)
+      <!-- Prediction Card -->
+      <div class="glass-card">
+
+        <!-- Header -->
+        <div class="card-header">
+          <div class="card-icon">🧬</div>
+          <div>
+            <div class="card-title">Run a Prediction</div>
+            <div class="card-subtitle">Search and select symptoms you're experiencing, then click Predict.</div>
+            <div class="status-row">
+              <div class="status-dot" id="status-dot"></div>
+              <span class="status-text" id="status-text">Connecting to model…</span>
             </div>
-            <span>Version: 1.0 • Engine: Random Forest</span>
           </div>
         </div>
 
-        <form id="predict-form">
-          <div class="field-row">
-            <div class="field-group">
-              <label for="age">Age (years)</label>
-              <input type="number" id="age" name="age" min="1" max="120" placeholder="e.g. 28" required />
-            </div>
-            <div class="field-group">
-              <label for="gender">Gender</label>
-              <select id="gender" name="gender" required>
-                <option value="">Select</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other / Prefer not to say</option>
-              </select>
-            </div>
+        <div class="divider"></div>
+
+        <!-- Symptom Picker -->
+        <div class="picker-label">
+          <span>Symptoms <span id="selected-count" class="picker-count">(0 selected)</span></span>
+          <button class="picker-clear-all" id="clear-all-btn" style="display:none" onclick="clearAll()">Clear all</button>
+        </div>
+
+        <div class="picker-wrapper">
+          <div class="picker-input-row">
+            <span class="picker-search-icon">🔍</span>
+            <input
+              type="text"
+              id="symptom-search"
+              placeholder="Type to search symptoms… e.g. Fever"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+          <div class="dropdown" id="dropdown"></div>
+        </div>
+
+        <div class="tags-container" id="tags-container"></div>
+
+        <!-- Predict button -->
+        <button class="btn-predict" id="predict-btn" onclick="runPrediction()">
+          <span id="btn-icon">▶</span>
+          <span id="btn-text">Predict Disease</span>
+        </button>
+
+        <!-- Result card -->
+        <div class="result-card" id="result-card">
+
+          <!-- Rule-triggered emergency alert -->
+          <div class="rule-alert" id="rule-alert">
+            <span class="rule-alert-icon">🚨</span>
+            <span id="rule-alert-text"></span>
           </div>
 
-          <div class="field-group">
-            <label for="symptoms">Key symptoms</label>
-            <textarea id="symptoms" name="symptoms" rows="3"
-              placeholder="Example: high fever, headache, vomiting, joint pain"></textarea>
-            <div class="help-text">
-              List 3–8 main symptoms separated by commas. The backend will map these to the internal symptom list.
-            </div>
+          <!-- Primary prediction -->
+          <div class="result-row">
+            <div class="result-disease" id="result-disease"></div>
+            <div class="confidence-badge" id="conf-badge"></div>
+          </div>
+          <div class="conf-label">
+            <span>Model Confidence</span>
+            <span id="conf-pct"></span>
+          </div>
+          <div class="conf-bar-track">
+            <div class="conf-bar-fill" id="conf-bar"></div>
           </div>
 
-          <div class="field-group">
-            <label for="duration">Duration of symptoms</label>
-            <input type="text" id="duration" name="duration" placeholder="e.g. 3 days, 2 weeks, since yesterday" />
+          <!-- Top-3 predictions (Step 7) -->
+          <div class="top3-section" id="top3-section">
+            <div class="top3-title">Top Predictions</div>
+            <div class="top3-list" id="top3-list"></div>
           </div>
 
-          <div class="field-group">
-            <label for="notes">Additional notes (optional)</label>
-            <textarea id="notes" name="notes" rows="2"
-              placeholder="Any relevant history (e.g. diabetes, recent travel, chronic illness)"></textarea>
+          <!-- Advice block -->
+          <div class="advice-block" id="advice-block">
+            <span class="advice-icon">💡</span>
+            <span id="advice-text"></span>
           </div>
 
-          <div class="actions-row">
-            <button type="button" class="btn-secondary" id="reset-btn">Clear</button>
-            <button type="submit" class="btn-primary" id="predict-btn">
-              <span class="btn-icon">▶</span>
-              <span>Predict Disease</span>
-            </button>
-          </div>
-        </form>
-
-        <div class="result-panel" id="result-panel">
-          <div class="result-header">
-            <div class="result-title">Prediction result</div>
-            <div class="badge" id="result-status">Awaiting input</div>
-          </div>
-          <div class="result-body">
-            <div class="result-disease" id="result-disease">No prediction yet</div>
-            <div class="result-prob" id="result-prob">
-              Enter the details above and run the model to see the most likely disease.
-            </div>
-            <div class="result-extra" id="result-extra">
-              The system will display the top predicted disease along with a confidence score and a brief interpretation.
-            </div>
-          </div>
-          <div class="result-warning">
-            <span class="result-warning-icon">!</span>
+          <!-- Disclaimer -->
+          <div class="disclaimer">
+            <span class="disclaimer-icon">⚠️</span>
             <span>
-              If the patient has severe symptoms such as chest pain, difficulty breathing,
-              sudden weakness, or confusion, please refer to emergency care immediately.
+              This is an <strong>AI-generated prediction for educational purposes only.</strong>
+              It is not a substitute for professional medical advice, diagnosis, or treatment.
+              Always consult a qualified physician for medical concerns.
             </span>
           </div>
         </div>
-      </section>
-    </main>
 
-    <footer class="footer">
-      <span>© 2025 AI Disease Prediction System – Academic / Research Prototype</span>
-      <span>Technology stack: Python, Flask API, Random Forest, Structured symptom dataset</span>
-    </footer>
-  </div>
+      </div><!-- /glass-card -->
+    </div><!-- /card -->
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2025 PredictoAI · Academic Research Prototype</span>
+    <span>Stack: Python · Flask · Random Forest · HTML/CSS/JS</span>
+  </footer>
 
   <script>
-    const form = document.getElementById("predict-form");
-    const predictBtn = document.getElementById("predict-btn");
-    const resetBtn = document.getElementById("reset-btn");
+    // ─── CONFIG ────────────────────────────────────────────────
+    const API_BASE = window.location.origin; // works for both localhost and production
 
-    const resultStatus = document.getElementById("result-status");
-    const resultDisease = document.getElementById("result-disease");
-    const resultProb = document.getElementById("result-prob");
-    const resultExtra = document.getElementById("result-extra");
+    // ─── STATE ─────────────────────────────────────────────────
+    let allSymptoms = [];       // full list from /symptoms
+    let selectedSymptoms = [];  // user's picks
+    let activeDropdownIdx = -1;
 
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
+    // ─── ELEMENTS ──────────────────────────────────────────────
+    const searchInput    = document.getElementById('symptom-search');
+    const dropdown       = document.getElementById('dropdown');
+    const tagsContainer  = document.getElementById('tags-container');
+    const selectedCount  = document.getElementById('selected-count');
+    const clearAllBtn    = document.getElementById('clear-all-btn');
+    const predictBtn     = document.getElementById('predict-btn');
+    const resultCard     = document.getElementById('result-card');
+    const connBanner     = document.getElementById('conn-banner');
+    const statusDot      = document.getElementById('status-dot');
+    const statusText     = document.getElementById('status-text');
 
-      const age = document.getElementById("age").value.trim();
-      const gender = document.getElementById("gender").value;
-      const symptomsText = document.getElementById("symptoms").value.trim();
-      const duration = document.getElementById("duration").value.trim();
+    // ─── LOAD SYMPTOMS ─────────────────────────────────────────
+    async function loadSymptoms() {
+      try {
+        const res = await fetch(`${API_BASE}/symptoms`);
+        if (!res.ok) throw new Error('Non-200');
+        const data = await res.json();
+        allSymptoms = data.symptoms;
+        statusDot.classList.remove('offline');
+        statusText.textContent = `Model online · ${data.count} symptoms available`;
+      } catch (e) {
+        statusDot.classList.add('offline');
+        statusText.textContent = 'API offline — start with: python api.py';
+        connBanner.classList.add('show');
+      }
+    }
 
-      if (!age || !gender || !symptomsText) {
-        alert("Please fill Age, Gender and Symptoms before prediction.");
+    // ─── RENDER DROPDOWN ───────────────────────────────────────
+    function renderDropdown(query) {
+      const q = query.toLowerCase().trim();
+      if (!q) { closeDropdown(); return; }
+
+      const matches = allSymptoms.filter(s =>
+        s.toLowerCase().includes(q) && !selectedSymptoms.includes(s)
+      ).slice(0, 10);
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="dropdown-empty">No matching symptoms found</div>`;
+      } else {
+        dropdown.innerHTML = matches.map((s, i) =>
+          `<div class="dropdown-item${i === activeDropdownIdx ? ' active' : ''}"
+               onclick="addSymptom('${s.replace(/'/g, "\\'")}')">${s}</div>`
+        ).join('');
+      }
+      dropdown.classList.add('open');
+      activeDropdownIdx = -1;
+    }
+
+    function closeDropdown() {
+      dropdown.classList.remove('open');
+      dropdown.innerHTML = '';
+      activeDropdownIdx = -1;
+    }
+
+    // ─── ADD / REMOVE SYMPTOM ───────────────────────────────────
+    function addSymptom(name) {
+      if (selectedSymptoms.includes(name)) return;
+      if (selectedSymptoms.length >= 15) {
+        searchInput.placeholder = 'Max 15 symptoms selected';
+        return;
+      }
+      selectedSymptoms.push(name);
+      searchInput.value = '';
+      closeDropdown();
+      renderTags();
+    }
+
+    function removeSymptom(name) {
+      selectedSymptoms = selectedSymptoms.filter(s => s !== name);
+      renderTags();
+    }
+
+    function clearAll() {
+      selectedSymptoms = [];
+      renderTags();
+      hideResult();
+    }
+
+    // ─── RENDER TAGS ────────────────────────────────────────────
+    function renderTags() {
+      selectedCount.textContent = `(${selectedSymptoms.length} selected)`;
+      clearAllBtn.style.display = selectedSymptoms.length > 0 ? 'block' : 'none';
+      tagsContainer.innerHTML = selectedSymptoms.map(s =>
+        `<div class="tag">
+          <span>${s}</span>
+          <button class="tag-remove" onclick="removeSymptom('${s.replace(/'/g, "\\'")}')" title="Remove">×</button>
+        </div>`
+      ).join('');
+    }
+
+    // ─── PREDICTION ─────────────────────────────────────────────
+    async function runPrediction() {
+      if (selectedSymptoms.length === 0) {
+        searchInput.focus();
+        searchInput.placeholder = 'Please select at least one symptom first!';
         return;
       }
 
-      // Parse symptoms into array
-      const symptoms = symptomsText.split(',').map(s => s.trim()).filter(s => s);
-
-      if (symptoms.length === 0) {
-        alert("Please enter at least one symptom.");
-        return;
-      }
-
+      // Loading state
       predictBtn.disabled = true;
-      predictBtn.innerHTML = '<span class="btn-icon">⏳</span><span>Running model…</span>';
-      resultStatus.textContent = "Processing...";
-      resultStatus.style.background = "#eff6ff";
-      resultStatus.style.color = "#1d4ed8";
+      predictBtn.innerHTML = '<div class="spinner"></div><span>Running model…</span>';
+      hideResult();
 
       try {
-        // 👇 CHANGED: Now pointing to Localhost
-        const response = await fetch("http://127.0.0.1:5000/predict", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ "symptoms": symptoms })
+        const res = await fetch(`${API_BASE}/predict`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symptoms: selectedSymptoms })
         });
 
-        const data = await response.json();
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
 
-        if (data.error) {
-          alert("Error: " + data.error);
-          resultStatus.textContent = "Error occurred";
-          resultStatus.style.background = "#fef2f2";
-          resultStatus.style.color = "#dc2626";
-        } else {
-          resultDisease.textContent = data.disease;
-          resultProb.textContent = "Confidence: " + data.confidence;
-          resultExtra.textContent = "Prediction based on provided symptoms." + (duration ? " Reported duration: " + duration + "." : "");
+        if (data.error) throw new Error(data.error);
+        showResult(data);
 
-          resultStatus.textContent = "Prediction completed";
-          resultStatus.style.background = "#ecfdf5";
-          resultStatus.style.color = "#166534";
-        }
-      } catch (error) {
-        alert("Connection Failed. Is api.py running?");
-        console.error(error);
-        resultStatus.textContent = "Connection failed";
-        resultStatus.style.background = "#fef2f2";
-        resultStatus.style.color = "#dc2626";
+      } catch (e) {
+        connBanner.classList.add('show');
+        console.error('Prediction error:', e);
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.innerHTML = '<span>▶</span><span>Predict Disease</span>';
+      }
+    }
+
+    // ─── SHOW RESULT ────────────────────────────────────────────
+    function showResult(data) {
+      const confRaw  = data.confidence_raw || (parseFloat(data.confidence) / 100);
+      const confPct  = Math.round(confRaw * 100);
+
+      // Primary disease name
+      document.getElementById('result-disease').textContent = data.disease;
+      document.getElementById('conf-pct').textContent = `${confPct}%`;
+
+      // Confidence badge
+      const badge = document.getElementById('conf-badge');
+      badge.className = 'confidence-badge';
+      if (confPct >= 70) {
+        badge.classList.add('badge-high');
+        badge.textContent = '✅ High Confidence';
+      } else if (confPct >= 40) {
+        badge.classList.add('badge-med');
+        badge.textContent = '⚠️ Moderate';
+      } else {
+        badge.classList.add('badge-low');
+        badge.textContent = '❓ Low Confidence';
       }
 
-      predictBtn.disabled = false;
-      predictBtn.innerHTML = '<span class="btn-icon">▶</span><span>Predict Disease</span>';
+      // Animate primary confidence bar
+      const bar = document.getElementById('conf-bar');
+      bar.style.width = '0%';
+      requestAnimationFrame(() => {
+        setTimeout(() => { bar.style.width = confPct + '%'; }, 50);
+      });
+
+      // ── Rule-triggered alert (Step 6) ──────────────────────────
+      const ruleAlert     = document.getElementById('rule-alert');
+      const ruleAlertText = document.getElementById('rule-alert-text');
+      if (data.rule_triggered && data.advice) {
+        ruleAlertText.textContent = data.advice;
+        ruleAlert.classList.add('show');
+      } else {
+        ruleAlert.classList.remove('show');
+      }
+
+      // ── Top-3 predictions (Step 7) ─────────────────────────────
+      const top3List = document.getElementById('top3-list');
+      top3List.innerHTML = '';
+      if (data.top3 && data.top3.length > 0) {
+        const fillClasses = ['fill-1', 'fill-2', 'fill-3'];
+        const rankClasses = ['rank-1', 'rank-2', 'rank-3'];
+        const medals      = ['🥇', '🥈', '🥉'];
+
+        data.top3.forEach((item, i) => {
+          const el = document.createElement('div');
+          el.className = 'top3-item';
+          el.innerHTML = `
+            <div class="top3-row">
+              <div class="top3-rank ${rankClasses[i]}">${medals[i]}</div>
+              <span class="top3-name">${item.disease}</span>
+              <span class="top3-pct">${item.probability}%</span>
+            </div>
+            <div class="top3-bar-track">
+              <div class="top3-bar-fill ${fillClasses[i]}" id="top3-bar-${i}"></div>
+            </div>`;
+          top3List.appendChild(el);
+        });
+
+        // Animate bars after DOM paint
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            data.top3.forEach((item, i) => {
+              const b = document.getElementById(`top3-bar-${i}`);
+              if (b) b.style.width = item.probability + '%';
+            });
+          }, 80);
+        });
+        document.getElementById('top3-section').style.display = 'block';
+      } else {
+        document.getElementById('top3-section').style.display = 'none';
+      }
+
+      // ── Advice block ───────────────────────────────────────────
+      const adviceText  = document.getElementById('advice-text');
+      const adviceBlock = document.getElementById('advice-block');
+      if (data.advice && !data.rule_triggered) {
+        adviceText.textContent = data.advice;
+        adviceBlock.style.display = 'flex';
+      } else if (!data.rule_triggered) {
+        adviceText.textContent = 'Always consult a qualified physician before making any medical decisions.';
+        adviceBlock.style.display = 'flex';
+      } else {
+        adviceBlock.style.display = 'none'; // rule alert already shown above
+      }
+
+      resultCard.classList.add('show');
+      resultCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideResult() {
+      resultCard.classList.remove('show');
+    }
+
+    // ─── KEYBOARD NAVIGATION ─────────────────────────────────────
+    searchInput.addEventListener('input', () => {
+      renderDropdown(searchInput.value);
     });
 
-    resetBtn.addEventListener("click", () => {
-      form.reset();
-      resultStatus.textContent = "Awaiting input";
-      resultStatus.style.background = "#ffffff";
-      resultStatus.style.color = "#6b7280";
-      resultDisease.textContent = "No prediction yet";
-      resultProb.textContent =
-        "Enter the details above and run the model to see the most likely disease.";
-      resultExtra.textContent =
-        "The system will display the top predicted disease along with a confidence score and a brief interpretation.";
+    searchInput.addEventListener('keydown', (e) => {
+      const items = dropdown.querySelectorAll('.dropdown-item');
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeDropdownIdx = Math.min(activeDropdownIdx + 1, items.length - 1);
+        items.forEach((el, i) => el.classList.toggle('active', i === activeDropdownIdx));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeDropdownIdx = Math.max(activeDropdownIdx - 1, 0);
+        items.forEach((el, i) => el.classList.toggle('active', i === activeDropdownIdx));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (activeDropdownIdx >= 0 && items[activeDropdownIdx]) {
+          items[activeDropdownIdx].click();
+        } else if (items.length > 0) {
+          items[0].click();
+        }
+      } else if (e.key === 'Escape') {
+        closeDropdown();
+      }
     });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.picker-wrapper')) closeDropdown();
+    });
+
+    // ─── INIT ────────────────────────────────────────────────────
+    renderTags();
+    loadSymptoms();
   </script>
 </body>
 </html>

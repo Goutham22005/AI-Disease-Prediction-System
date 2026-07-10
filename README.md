@@ -1,3 +1,89 @@
+# 🧬 PredictoAI — AI-Powered Disease Prediction Website
+
+> An intelligent disease prediction tool that uses a trained Random Forest model to identify possible diseases from symptom inputs.
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Python 3.8+
+
+### 1. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 2. (Optional) Configure Environment
+
+```bash
+# Copy .env.example to .env and edit if needed
+copy .env.example .env
+```
+
+### 3. Run the App
+
+```bash
+python api.py
+```
+
+Then open your browser and visit: **http://localhost:5000**
+
+---
+
+## 🌐 Pages
+
+| URL | Page |
+|-----|------|
+| `http://localhost:5000/` | Landing Page (PredictoAI home) |
+| `http://localhost:5000/predict-page` | Disease Prediction Tool |
+
+## 📡 API Endpoints
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Landing page |
+| `/predict-page` | GET | Prediction tool page |
+| `/predict` | POST | Run ML prediction |
+| `/symptoms` | GET | List all 132 symptoms |
+| `/health` | GET | API health check |
+
+### Example API Call
+
+```bash
+curl -X POST http://localhost:5000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"symptoms": ["Fever", "Cough", "Fatigue"]}'
+```
+
+**Response:**
+```json
+{
+  "disease": "Common Cold",
+  "confidence": "92.14%",
+  "confidence_raw": 0.9214
+}
+```
+
+---
+
+## 🏗️ Project Structure
+
+```
+api.py                      ← Flask backend (entry point)
+requirements.txt            ← Python dependencies
+.env.example                ← Environment variable template
+saved_model/
+  disease_model_final.pkl   ← Trained Random Forest model (7.2MB)
+Training.csv                ← Dataset (132 symptoms, 41 diseases)
+templates/
+  landing.html              ← Marketing landing page
+  prediction.html           ← Symptom picker + prediction tool
+```
+
+---
+
+<!-- GSD PROJECT MANAGEMENT BELOW -->
+
 <div align="center">
 
 <img src="https://img.shields.io/badge/GSD-for_Antigravity-7B2D8E?style=for-the-badge&logoColor=white" alt="GSD for Antigravity" />

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Your AI Analysis — PredictoAI</title>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <style>
+    /* ── TOKENS ──────────────────────────────────────── */
+    :root {
+      --bg:         #07070f;
+      --bg2:        #0e0e1a;
+      --surface:    rgba(255,255,255,0.035);
+      --border:     rgba(255,255,255,0.08);
+      --accent-p:   #7c3aed;
+      --accent-c:   #06b6d4;
+      --accent-g:   #10b981;
+      
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-danger:  #ef4444;
+
+      --bg-success: rgba(16, 185, 129, 0.1);
+      --bg-warning: rgba(245, 158, 11, 0.1);
+      --bg-danger:  rgba(239, 68, 68, 0.1);
+
+      --text:       #e8e8f5;
+      --text-muted: #7878a0;
+      --grad:       linear-gradient(135deg, #7c3aed, #06b6d4);
+      --radius:     24px;
+      --radius-sm:  12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── BLOBS ───────────────────────────────────────── */
+    .blob-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .blob {
+      position: absolute; border-radius: 50%; filter: blur(140px); opacity: 0.1;
+      animation: blobPulse 10s ease-in-out infinite alternate; will-change: transform;
+    }
+    .blob-1 { width: 600px; height: 600px; background: #7c3aed; top: -100px; right: -200px; }
+    .blob-2 { width: 500px; height: 500px; background: #06b6d4; bottom: 20%; left: -200px; animation-delay: -5s; }
+    @keyframes blobPulse { from { transform: scale(1) translate(0,0); } to { transform: scale(1.2) translate(-30px, 30px); } }
+
+    /* ── NAVBAR ──────────────────────────────────────── */
+    .navbar {
+      position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px; backdrop-filter: blur(24px); background: rgba(7,7,15,0.7); border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-size: 20px; font-weight: 800; background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-decoration: none; }
+    .btn-nav { font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border); text-decoration: none; transition: 0.3s cubic-bezier(0.16,1,0.3,1); }
+    .btn-nav:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+    /* ── CONTAINER ──────────────────────────────────── */
+    .container {
+      max-width: 1060px;
+      margin: 60px auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Text */
+    .header-text { text-align: center; margin-bottom: 48px; animation: fadeInUp 0.8s backwards; }
+    .header-text h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+    .header-text h1 span { background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header-text p { font-size: 16px; color: var(--text-muted); max-width: 500px; margin: 0 auto; }
+
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ── SUMMARY CARD ────────────────────────────────── */
+    .summary-card {
+      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      margin-bottom: 56px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      animation: fadeInUp 0.8s 0.1s backwards;
+    }
+
+    .summary-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
+    
+    .badge {
+      display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px;
+      font-size: 14px; font-weight: 700; letter-spacing: 0.02em; border: 1px solid var(--border);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    }
+    .badge.success { background: var(--bg-success); color: var(--color-success); border-color: rgba(16,185,129,0.3); }
+    .badge.warning { background: var(--bg-warning); color: var(--color-warning); border-color: rgba(245,158,11,0.3); }
+    .badge.danger  { background: var(--bg-danger); color: var(--color-danger); border-color: rgba(239,68,68,0.3); }
+    .badge.info    { background: rgba(6,182,212,0.1); color: var(--accent-c); border-color: rgba(6,182,212,0.3); }
+
+    .summary-stats { display: flex; gap: 40px; margin-top: 12px; }
+    .stat-box { display: flex; flex-direction: column; }
+    .stat-label { font-size: 13px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .stat-val { font-size: 32px; font-weight: 800; line-height: 1; }
+    
+    .text-warning { color: var(--color-warning); text-shadow: 0 0 20px rgba(245,158,11,0.4); }
+    .text-success { color: var(--color-success); }
+
+    .summary-msg {
+      background: rgba(0,0,0,0.3); padding: 20px 24px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border); font-size: 16px; font-weight: 500; margin-top: 8px;
+    }
+
+    /* ── RESULTS GRID ────────────────────────────────── */
+    .section-title {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 24px;
+      color: #fff; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-c); box-shadow: 0 0 10px var(--accent-c); }
+
+    .results-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; perspective: 1000px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px 24px;
+      position: relative;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .result-card.visible { opacity: 1; transform: translateY(0); }
+    
+    /* Neon glow effect for abnormal cards */
+    .result-card[data-status="High"], .result-card[data-status="Low"] {
+      border-color: rgba(239,68,68,0.4);
+      box-shadow: 0 10px 40px rgba(239,68,68,0.05), inset 0 0 30px rgba(239,68,68,0.02);
+    }
+    .result-card[data-status="Borderline"] {
+      border-color: rgba(245,158,11,0.4);
+      box-shadow: 0 10px 40px rgba(245,158,11,0.05), inset 0 0 30px rgba(245,158,11,0.02);
+    }
+
+    /* Card Layout */
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .param-name { font-size: 18px; font-weight: 700; color: #fff; line-height: 1.2; }
+    .param-value { font-size: 26px; font-weight: 800; display: flex; align-items: baseline; gap: 4px; text-shadow: 0 0 20px rgba(255,255,255,0.1); }
+    .param-unit { font-size: 14px; font-weight: 600; color: var(--text-muted); text-shadow: none; }
+
+    .param-meta { font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px; }
+    .meta-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px dashed rgba(255,255,255,0.05); padding-bottom: 8px; }
+    
+    .expl-box {
+      background: rgba(0,0,0,0.25); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 16px; margin-top: auto; font-size: 14px; color: var(--text); line-height: 1.7;
+      position: relative; overflow: hidden;
+    }
+    .expl-title { font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.1em; color: var(--accent-c); margin-bottom: 6px; }
+    .expl-box.suggestion { border-left: 2px solid var(--accent-p); background: rgba(124,58,237,0.05); }
+    .expl-box.suggestion .expl-title { color: #c4b5fd; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar { padding: 16px 20px; }
+      .container { padding: 0 16px; margin: 40px auto; }
+      .summary-card { padding: 30px 20px; }
+      .summary-stats { flex-direction: column; gap: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blob-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <nav class="navbar">
+    <a href="/" class="nav-logo">PredictoAI®</a>
+    <a href="/upload-report" class="btn-nav">← Upload Another</a>
+  </nav>
+
+  <div class="container">
+    <div class="header-text">
+        <h1>Analysis <span>Complete</span></h1>
+        <p>Our vision model successfully digitized and interpreted your medical report parameters.</p>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="summary-card" data-tilt data-tilt-max="2" data-tilt-speed="1000" data-tilt-perspective="1000">
+      <div class="summary-header">
+        <div style="font-size: 20px; font-weight:800; color:#fff;">Global Insight</div>
+        <div class="badge {{ summary.overall_color }}">{{ summary.overall }}</div>
+      </div>
+      
+      <div class="summary-stats">
+        <div class="stat-box">
+          <span class="stat-label">Parameters Verified</span>
+          <span class="stat-val">{{ summary.total }}</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Abnormal Findings</span>
+          <span class="stat-val {% if summary.abnormal > 0 %}text-warning{% else %}text-success{% endif %}">
+            {{ summary.abnormal }}
+          </span>
+        </div>
+      </div>
+
+      <div class="summary-msg">
+        {{ summary.message }}
+      </div>
+    </div>
+
+    <!-- DETAILS -->
+    <div class="section-title">Parameter Breakdown</div>
+    
+    {% if summary.total == 0 %}
+      <div class="result-card visible" style="text-align: center; padding: 60px;">
+        <div style="font-size: 48px; margin-bottom: 20px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2));">📄</div>
+        <h3 style="font-size: 20px; color: #fff; margin-bottom: 8px;">No Valid Data Extracted</h3>
+        <p style="color: var(--text-muted); font-size:15px; max-width: 400px; margin:0 auto;">The uploaded file did not contain recognized medical parameters. Please ensure it is a clear text-based lab profile.</p>
+      </div>
+    {% else %}
+      <div class="results-grid">
+        {% for r in results %}
+        <!-- Assign status for CSS styling mapping -->
+        <div class="result-card reveal" data-status="{{ r.status }}" 
+             data-tilt data-tilt-max="4" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.2">
+             
+          <div class="card-header">
+            <div class="param-name">{{ r.name }}</div>
+          </div>
+          
+          <div style="margin-bottom:20px;">
+              <div class="param-value {{ r.color }}">
+                {{ r.value }} <span class="param-unit">{{ r.unit }}</span>
+              </div>
+          </div>
+          
+          <div class="param-meta">
+            <div class="meta-row">
+              <span>Status</span>
+              <div class="badge {{ r.color }}" style="font-size: 11px; padding: 3px 10px;">{{ r.status }}</div>
+            </div>
+            <div class="meta-row">
+              <span>Healthy Range</span>
+              <strong style="color: #fff;">{{ r.normal_range }} {{ r.unit }}</strong>
+            </div>
+          </div>
+
+          <div class="expl-box">
+            <div class="expl-title">Interpretation</div>
+            <div>{{ r.explanation }}</div>
+          </div>
+          
+          <div class="expl-box suggestion">
+            <div class="expl-title">Guidance</div>
+            <div>{{ r.suggestion }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Vanilla Tilt -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.0/vanilla-tilt.min.js"></script>
+
+  <!-- Scroll Reveal Observer -->
+  <script>
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, index) => {
+        if (entry.isIntersecting) {
+            // Staggered reveal effect based on DOM index
+            setTimeout(() => {
+                entry.target.classList.add('visible');
+            }, index * 100);
+            observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    
+    revealEls.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
